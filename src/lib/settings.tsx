@@ -1,0 +1,53 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+
+export interface Settings {
+  theme: 'light' | 'dark';
+  board: 'classic' | 'walnut' | 'honey';
+  coordinates: boolean;
+  sounds: boolean;
+  haptics: boolean;
+  engineLines: 1 | 2 | 3;
+  strength: 'fast' | 'normal' | 'deep';
+  chesscom: string;
+  lichess: string;
+}
+
+const DEFAULTS: Settings = {
+  theme: 'light', board: 'classic', coordinates: true, sounds: true, haptics: true,
+  engineLines: 3, strength: 'normal', chesscom: '', lichess: '',
+};
+const KEY = 'linecheck.settings';
+
+function load(): Settings {
+  try {
+    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+  } catch {
+    return DEFAULTS;
+  }
+}
+
+interface Value {
+  settings: Settings;
+  update: (change: Partial<Settings>) => void;
+  reset: () => void;
+}
+
+const Context = createContext<Value>({ settings: DEFAULTS, update: () => {}, reset: () => {} });
+export const useSettings = () => useContext(Context);
+
+export function SettingsProvider({ children }: { children: ReactNode }) {
+  const [settings, setSettings] = useState(load);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.dataset.board = settings.board;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(settings));
+    } catch {
+      // Storage can be blocked; settings then last until the tab closes.
+    }
+  }, [settings]);
+
+  const update = (change: Partial<Settings>) => setSettings((s) => ({ ...s, ...change }));
+  return <Context.Provider value={{ settings, update, reset: () => setSettings(DEFAULTS) }}>{children}</Context.Provider>;
+}

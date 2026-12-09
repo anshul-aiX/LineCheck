@@ -1,0 +1,33 @@
+{
+  "name": "linecheck",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "build:preview": "tsc --noEmit && vite build --mode preview",
+    "engine": "node scripts/copy-engine.mjs",
+    "predev": "npm run engine",
+    "prebuild": "npm run engine",
+    "prebuild:preview": "npm run engine"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "chess.js": "^1.4.0",
+    "react": "^19.3.1",
+    "react-chessboard": "^5.12.4",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "stockfish": "19.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

@@ -1,0 +1,128 @@
+import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import Board from '../components/Board';
+import { startPosition } from '../lib/chess';
+import { STRENGTH } from '../lib/engine';
+import { useAuth } from '../lib/auth';
+import { useSettings } from '../lib/settings';
+
+function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="setting">
+      <div>
+        <strong>{label}</strong>
+        {hint && <small>{hint}</small>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Choice<T extends string | number>({ label, value, options, onChange }: {
+  label: string; value: T; options: [T, string][]; onChange: (v: T) => void;
+}) {
+  return (
+    <div className="tabs choice" role="group" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>{text}</button>
+      ))}
+    </div>
+  );
+}
+
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" className="switch-toggle" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}>
+      <span />
+    </button>
+  );
+}
+
+export default function Settings() {
+  const { settings: s, update, reset } = useSettings();
+  const { user, sync, signOut } = useAuth();
+  const [message, setMessage] = useState('');
+
+  return (
+    <div className="settings">
+      <h1>Settings</h1>
+
+      <section className="card premium">
+        <div>
+          <h2>LineCheck Premium</h2>
+          <p>Subscription plans are coming soon.</p>
+        </div>
+        <button type="button" className="btn gold" onClick={() => setMessage('Premium is not available yet.')}>Get Premium</button>
+        <div role="status" className="status">{message}</div>
+      </section>
+
+      <section className="card">
+        <h2>Appearance</h2>
+        <Row label="Mode">
+          <Choice label="Mode" value={s.theme} onChange={(theme) => update({ theme })} options={[['light', 'Light mode'], ['dark', 'Dark mode']]} />
+        </Row>
+        <Row label="Board colours">
+          <Choice label="Board colours" value={s.board} onChange={(board) => update({ board })} options={[['classic', 'Classic'], ['walnut', 'Walnut'], ['honey', 'Honey']]} />
+        </Row>
+        <Row label="Board coordinates" hint="Show a–h and 1–8">
+          <Toggle label="Board coordinates" on={s.coordinates} onChange={(coordinates) => update({ coordinates })} />
+        </Row>
+        <div className="board-preview">
+          <Board position={startPosition()} label="Board preview" />
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Sound and touch</h2>
+        <Row label="Move sounds">
+          <Toggle label="Move sounds" on={s.sounds} onChange={(sounds) => update({ sounds })} />
+        </Row>
+        <Row label="Vibration" hint="Works on most Android phones, not on iPhone or computers">
+          <Toggle label="Vibration" on={s.haptics} onChange={(haptics) => update({ haptics })} />
+        </Row>
+      </section>
+
+      <section className="card">
+        <h2>Engine</h2>
+        <p className="hint">Stockfish runs on your own device and is used on the Analysis Board and for game review.</p>
+        <Row label="Engine lines">
+          <Choice label="Engine lines" value={s.engineLines} onChange={(engineLines) => update({ engineLines })} options={[[1, '1'], [2, '2'], [3, '3']]} />
+        </Row>
+        <Row label="Analysis strength" hint={`Depth ${STRENGTH[s.strength].depth}, up to ${STRENGTH[s.strength].seconds} seconds per position`}>
+          <Choice label="Analysis strength" value={s.strength} onChange={(strength) => update({ strength })} options={[['fast', 'Fast'], ['normal', 'Normal'], ['deep', 'Deep']]} />
+        </Row>
+      </section>
+
+      <section className="card">
+        <h2>Chess accounts</h2>
+        <p className="hint">Your usernames fill in automatically on the home page.</p>
+        <Row label="Chess.com">
+          <input aria-label="Chess.com username" placeholder="Username" value={s.chesscom} onChange={(e) => update({ chesscom: e.target.value })} />
+        </Row>
+        <Row label="Lichess">
+          <input aria-label="Lichess username" placeholder="Username" value={s.lichess} onChange={(e) => update({ lichess: e.target.value })} />
+        </Row>
+      </section>
+
+      <section className="card">
+        <h2>Account</h2>
+        {user ? (
+          <Row label={user.email ?? 'Signed in'} hint={sync === 'saving' ? 'Saving to your account…' : sync === 'saved' ? 'Saved to your account' : sync}>
+            <button type="button" className="btn soft" onClick={signOut}>Sign out</button>
+          </Row>
+        ) : (
+          <Row label="You are not signed in" hint="Sign in to keep your games, settings and streak on every device">
+            <Link to="/login" className="btn primary">Sign in / Login</Link>
+          </Row>
+        )}
+        <Row label="Reset settings" hint="Go back to the defaults">
+          <button type="button" className="btn soft" onClick={reset}>Reset</button>
+        </Row>
+      </section>
+
+      <p className="hint">
+        <Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms</Link> · <Link to="/contact">Contact</Link>
+      </p>
+    </div>
+  );
+}
