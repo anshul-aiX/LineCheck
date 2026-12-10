@@ -2,7 +2,7 @@
 // so keep this a plain JavaScript module.
 
 // Change this ONE line when you buy your domain, e.g. 'https://linecheckreview.com'.
-export const SITE_URL = 'https://linecheck.linecheck12.workers.dev';
+export const SITE_URL = 'https://linecheckreview.com';
 export const SITE_NAME = 'LineCheck.Com';
 
 const GUIDES = [
