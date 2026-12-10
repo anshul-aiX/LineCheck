@@ -1,3 +1,4 @@
+import { setConsent } from '../lib/consent';
 import { useState, type FormEvent } from 'react';
 import Board from '../components/Board';
 import ProfileMenu from '../components/ProfileMenu';
@@ -6,6 +7,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { openGame, recordFromPgn } from '../lib/games';
 import { useSettings } from '../lib/settings';
 import { positionAt, SAN } from '../lib/operaGame';
+import { useSeo } from '../lib/seo';
 
 const SOURCES = {
   chesscom: { name: 'Chess.com', label: 'Chess.com username', placeholder: 'e.g. your_username' },
@@ -24,7 +26,8 @@ const FEATURES = [
 ];
 
 const FAQS = [
-  ['Is LineCheck free?', 'Yes. Game review is free to use.'],
+  ['Is LineCheck free?', 'Yes. Game review and Engine Training are free to use.'],
+  ['What is the best chess training for club players?', 'Train on your own games: review them, find the moments that decided them, and try to find the better move yourself. Engine Training on LineCheck does exactly this, then explains the engine’s top three moves.'],
   ['Do I need an account?', 'No. Enter a username or paste a PGN to start. Your training streak is saved in this browser.'],
   ['Which games can I review?', 'Games from Chess.com and Lichess, plus any game in PGN format.'],
   ['What does the report show?', 'Move grades, accuracy, an evaluation graph, the opening, engine lines and your biggest mistake.'],
@@ -54,6 +57,8 @@ export default function Home() {
     }
   };
 
+  useSeo({ title: 'LineCheck.Com: Chess Training for Club and Advanced Players', description: 'Train on your own chess mistakes. Free Stockfish game review for Chess.com, Lichess and PGN games, then find the better move yourself with five tries, hints and explanations.', path: '/' });
+
   return (
     <div className="home">
       <ProfileMenu />
@@ -61,7 +66,7 @@ export default function Home() {
       <div className="home-body">
         <section id="review" className="hero">
           <h1>Check every line. Find the move you missed.</h1>
-          <p>Free chess game review for your Chess.com, Lichess and PGN games, with every move graded and explained.</p>
+          <p>Free chess game review and training for club and advanced players. Load your Chess.com, Lichess or PGN games, see every move graded, then train by finding the better move yourself.</p>
           <div className="review-box">
             <div className="tabs" role="group" aria-label="Game source">
               {(Object.keys(SOURCES) as Source[]).map((key) => (
@@ -119,6 +124,20 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="levels">
+          <h2>Chess training for your level</h2>
+          <div className="level-cards">
+            <Link to="/chess-training-for-club-players" className="card guide-card">
+              <strong>Chess training for club players</strong>
+              <span>A weekly plan built on your own games: tactics, endgames, openings and a blunder check.</span>
+            </Link>
+            <Link to="/chess-training-for-advanced-players" className="card guide-card">
+              <strong>Chess training for advanced players</strong>
+              <span>Calculation, critical positions and engine-assisted review for players who want the next step.</span>
+            </Link>
+          </div>
+        </section>
+
         <section className="faq">
           <h2>Frequently asked questions</h2>
           {FAQS.map(([q, a], i) => (
@@ -142,19 +161,21 @@ export default function Home() {
           <div>
             <strong>Product</strong>
             <button type="button" onClick={toReview}>Game Review</button>
-            <button type="button" onClick={toReview}>Puzzles</button>
-            <button type="button" onClick={toReview}>Opening Trainer</button>
+            <Link to="/training">Engine Training</Link>
+            <Link to="/guides">Guides</Link>
           </div>
           <div>
             <strong>About</strong>
             <Link to="/contact">Contact</Link>
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms</Link>
+            <button type="button" onClick={() => setConsent(null)}>Cookie choices</button>
           </div>
         </div>
         <p className="legal">© 2026 LineCheck.Com. Not affiliated with Chess.com, Lichess or Stockfish. Analysis by{' '}
           <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>, licensed under{' '}
-          <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a>.</p>
+          <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a>.{' '}
+          <a href="https://github.com/anshul-aiX/linecheck">Source code</a>.</p>
       </footer>
     </div>
   );

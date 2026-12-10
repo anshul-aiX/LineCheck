@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useSeo } from '../lib/seo';
 import { Link, useSearchParams } from 'react-router-dom';
 import GameList, { outcome } from '../components/GameList';
 import { saveGame, savedGames, type GameRecord } from '../lib/games';
@@ -14,6 +15,7 @@ const RESULTS = ['All', 'Won', 'Lost', 'Draw'];
 const time = (date: string, clock: string) => (date ? new Date(`${date}T${clock}`).getTime() : undefined);
 
 export default function Games() {
+  useSeo({ title: 'Your Games | LineCheck.Com', path: '/', noindex: true });
   const { settings } = useSettings();
   const [params, setParams] = useSearchParams(lastSearch);
   const site: Site = params.get('site') === 'lichess' ? 'lichess' : 'chesscom';

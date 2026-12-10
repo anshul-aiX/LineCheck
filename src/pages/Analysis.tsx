@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSeo } from '../lib/seo';
 import { Link } from 'react-router-dom';
 import EvalBar from '../components/EvalBar';
 import Icon from '../components/Icon';
@@ -37,6 +38,7 @@ function restore(): Game {
 }
 
 export default function Analysis() {
+  useSeo({ title: 'Free Chess Analysis Board with Stockfish | LineCheck.Com', description: 'Set up any position, play moves and see Stockfish’s best lines on a free online chess analysis board.', path: '/analysis' });
   const { settings } = useSettings();
   const [game, setGame] = useState(restore);
   // The loaded game (from a PGN or a game list), if any.
@@ -141,7 +143,8 @@ export default function Analysis() {
     const result = play(game, from, to, piece);
     if (!result) return false;
     setGame(result.game);
-    feedback(chessAt(result.game).isGameOver() ? 'end' : cueFor(result.san), settings);
+    const after = chessAt(result.game);
+    feedback(after.isCheckmate() ? 'end' : after.isGameOver() ? 'draw' : cueFor(result.san), settings);
     return true;
   };
 
@@ -281,7 +284,7 @@ export default function Analysis() {
             </div>
             <div role="status" className="status grow">{message}</div>
             <button type="button" className="btn outline" onClick={() => { setTurn(turn === 'w' ? 'b' : 'w'); setFenDraft(null); setMessage(''); }}>
-              {turn === 'w' ? 'White' : 'Brown'} to move (tap to change)
+              {turn === 'w' ? 'White' : 'Black'} to move (tap to change)
             </button>
             <div className="input-row">
               <input value={fenDraft ?? fen} aria-label="FEN of this position" className="mono" spellCheck={false} onChange={(e) => typeFen(e.target.value)} />

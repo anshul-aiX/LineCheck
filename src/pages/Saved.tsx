@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useSeo } from '../lib/seo';
 import { Link } from 'react-router-dom';
 import GameList from '../components/GameList';
 import { loadedLine, removeGame, savedGames } from '../lib/games';
 
 export default function Saved() {
+  useSeo({ title: 'Saved games | LineCheck.Com', path: '/', noindex: true });
   const [games, setGames] = useState(savedGames);
   return (
     <div className="saved">

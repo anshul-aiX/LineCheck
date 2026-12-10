@@ -1,3 +1,5 @@
+import { feedback } from '../lib/feedback';
+import { useSeo } from '../lib/seo';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import Board from '../components/Board';
@@ -39,6 +41,7 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 }
 
 export default function Settings() {
+  useSeo({ title: 'Settings | LineCheck.Com', path: '/', noindex: true });
   const { settings: s, update, reset } = useSettings();
   const { user, sync, signOut } = useAuth();
   const [message, setMessage] = useState('');
@@ -59,9 +62,12 @@ export default function Settings() {
       <section className="card">
         <h2>Appearance</h2>
         <Row label="Mode">
-          <Choice label="Mode" value={s.theme} onChange={(theme) => update({ theme })} options={[['light', 'Light mode'], ['dark', 'Dark mode']]} />
+          <Choice label="Mode" value={s.theme} onChange={(theme) => update({ theme })} options={[['light', 'Light mode'], ['dark', 'Dark mode'], ['forest', 'Dark Forest']]} />
         </Row>
-        <Row label="Board colours">
+        <Row label="Piece style" hint="Classic has the engraved look. Simple is plain and flat.">
+          <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['classic', 'Classic'], ['simple', 'Simple']]} />
+        </Row>
+        <Row label="Board colours" hint={s.theme === 'forest' ? 'Dark Forest always uses a black and white board' : undefined}>
           <Choice label="Board colours" value={s.board} onChange={(board) => update({ board })} options={[['classic', 'Classic'], ['walnut', 'Walnut'], ['honey', 'Honey']]} />
         </Row>
         <Row label="Board coordinates" hint="Show a–h and 1–8">
@@ -76,6 +82,9 @@ export default function Settings() {
         <h2>Sound and touch</h2>
         <Row label="Move sounds">
           <Toggle label="Move sounds" on={s.sounds} onChange={(sounds) => update({ sounds })} />
+        </Row>
+        <Row label="Sound style" hint="Natural is wooden and soft. Classic is the simple beeps. A wrong move always gives a low buzz.">
+          <Choice label="Sound style" value={s.soundStyle} onChange={(soundStyle) => { update({ soundStyle }); feedback('capture', { ...s, soundStyle }); }} options={[['natural', 'Natural'], ['classic', 'Classic']]} />
         </Row>
         <Row label="Vibration" hint="Works on most Android phones, not on iPhone or computers">
           <Toggle label="Vibration" on={s.haptics} onChange={(haptics) => update({ haptics })} />

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSeo } from '../lib/seo';
 import { Link } from 'react-router-dom';
 import { Chess } from 'chess.js';
 import EvalBar from '../components/EvalBar';
@@ -12,7 +13,7 @@ import Tries from '../components/Tries';
 import { cueFor, feedback } from '../lib/feedback';
 import { useSettings } from '../lib/settings';
 import { recordToday } from '../lib/streak';
-import { answers, isLost, questions, sanOf, toMove, TRIES, whyBad, whyBest, type Side } from '../lib/training';
+import { answers, describeLine, isLost, questions, sanOf, toMove, TRIES, variation, whyBad, whyBest, type Side } from '../lib/training';
 import { useReview } from '../lib/useReview';
 
 const HINT = { backgroundColor: '#7fb069' };
@@ -29,6 +30,7 @@ interface Attempt {
 }
 
 export default function Session() {
+  useSeo({ title: 'Engine Training | LineCheck.Com', path: '/', noindex: true });
   const { settings } = useSettings();
   const { record, hasGame, moves, review, progress, loading, error, retry } = useReview();
 
@@ -39,6 +41,8 @@ export default function Session() {
   const [results, setResults] = useState<Record<number, boolean>>({});
   const [attempt, setAttempt] = useState<Attempt>({ at: -1, wrong: 0 });
   const [showBest, setShowBest] = useState(false);
+  // An engine line being looked at on the board: which line, and how many of its moves are played.
+  const [preview, setPreview] = useState<{ i: number; step: number } | null>(null);
   const [flipped, setFlipped] = useState(record?.you === 'b');
 
   const total = moves.length;
@@ -62,13 +66,23 @@ export default function Session() {
   // A question already worked on: going back to it shows the solution again.
   const answered = !!review && mode === 'train' && list.includes(ply) && results[ply] !== undefined;
   const hinting = asking && now.wrong >= TRIES && !now.outcome;
+  // The question is over, so the engine's moves can be read and tried on the board.
+  const revealed = !!review && mode === 'train' && (answered || (asking && !!now.outcome));
+
+  // On a phone the moves and the explanation share one box.
+  const [tab, setTab] = useState<'moves' | 'explain'>('moves');
+  useEffect(() => { setTab(revealed ? 'explain' : 'moves'); }, [revealed, ply]);
 
   const goTo = (n: number, sound = true) => {
     if (!review || n === ply || n < 0 || n > total) return;
     setPly(n);
     setReached((r) => Math.max(r, n));
     setShowBest(false);
-    if (sound && n > 0) feedback(n === ply + 1 ? cueFor(review.moves[n - 1].san) : 'move', settings);
+    setPreview(null);
+    if (sound && n > 0) {
+      const drawn = review.positions[n].label === '½';
+      feedback(drawn ? 'draw' : n === ply + 1 ? cueFor(review.moves[n - 1].san) : 'move', settings);
+    }
     if (n > 0) recordToday();
   };
 
@@ -78,19 +92,11 @@ export default function Session() {
     goTo(ply + 1);
   };
 
-  // A correct answer moves on by itself.
-  useEffect(() => {
-    if (!asking || now.outcome !== 'solved') return;
-    const timer = window.setTimeout(carryOn, 1800);
-    return () => window.clearTimeout(timer);
-  }, [asking, now.outcome]);
-
   // Reaching the end of the game completes the training.
   useEffect(() => {
     if (!review || mode !== 'train' || ply !== total || total === 0) return;
     const timer = window.setTimeout(() => {
       setMode('review');
-      feedback('end', settings);
     }, 700);
     return () => window.clearTimeout(timer);
   }, [review, mode, ply]);
@@ -135,7 +141,7 @@ export default function Session() {
 
   const white = record?.white ?? 'Player 1';
   const black = record?.black ?? 'Player 2';
-  const nameOf = (color: string) => (color === 'w' ? 'White' : 'Brown');
+  const nameOf = (color: string) => (color === 'w' ? 'White' : 'Black');
   const label = (i: number) => {
     const [, turn, , , , number] = review!.positions[i].fen.split(' ');
     return `${number}${turn === 'w' ? '.' : '…'} ${review!.moves[i].san}`;
@@ -159,7 +165,23 @@ export default function Session() {
     arrows = [arrow(review.moves[ply - 1].best)];
   }
 
-  if (answered) arrows = [arrow(position!.lines[0].move)];
+  if (answered && !preview) arrows = [arrow(position!.lines[0].move)];
+  if (revealed && preview) {
+    const pv = position!.lines[preview.i].pv;
+    const chess = new Chess(position!.fen);
+    let shown = pv[0];
+    for (let k = 0; k <= preview.step && k < pv.length; k++) {
+      try {
+        chess.move(toMove(pv[k]));
+        shown = pv[k];
+      } catch {
+        break;
+      }
+    }
+    fen = chess.fen();
+    last = [shown.slice(0, 2), shown.slice(2, 4)];
+    arrows = [];
+  }
   const orientation = asking ? (mover === 'b' ? 'black' : 'white') : flipped ? 'black' : 'white';
   const bar = review?.positions[showBest && ply > 0 ? ply - 1 : ply];
 
@@ -214,7 +236,8 @@ export default function Session() {
         return (
           <>
             <strong className="good-text">Correct! {sanOf(position!.fen, now.guess!)}</strong>
-            <p>{now.guess === best!.move ? 'That is the engine’s first choice.' : `One of the engine’s top moves. Its first choice was ${sanOf(position!.fen, best!.move)}.`}</p>
+            <p>{now.guess === best!.move ? 'That is the engine’s first choice.' : `One of the engine’s top moves. Its first choice was ${sanOf(position!.fen, best!.move)}.`} The engine moves are on the right.</p>
+            <button type="button" className="btn primary" onClick={carryOn}>Continue</button>
           </>
         );
       }
@@ -222,7 +245,7 @@ export default function Session() {
         return (
           <>
             <strong>The best move was {sanOf(position!.fen, best!.move)}</strong>
-            <p>{whyBest(position!.fen, best!)} {whyBad(review, ply)}</p>
+            <p>{whyBad(review, ply)} The engine moves are on the right.</p>
             <button type="button" className="btn primary" onClick={carryOn}>Continue</button>
           </>
         );
@@ -257,8 +280,7 @@ export default function Session() {
             <strong>{results[ply] ? 'You solved this one.' : 'You did not find this one.'}</strong>
           </div>
           <p>
-            {label(ply)} was {ARTICLE[review.moves[ply].grade]}. The best move was <b>{sanOf(position!.fen, top.move)}</b>.{' '}
-            {whyBest(position!.fen, top)} {whyBad(review, ply)}
+            {label(ply)} was {ARTICLE[review.moves[ply].grade]}. The best move was <b>{sanOf(position!.fen, top.move)}</b>. {whyBad(review, ply)}
           </p>
         </>
       );
@@ -276,7 +298,7 @@ export default function Session() {
         </p>
         {ply === 0 && Object.keys(results).length === 0 && (
           <div className="tabs choice" role="group" aria-label="Whose mistakes to train">
-            {([['w', 'White'], ['b', 'Brown'], ['both', 'Both']] as [Side, string][]).map(([value, text]) => (
+            {([['w', 'White'], ['b', 'Black'], ['both', 'Both']] as [Side, string][]).map(([value, text]) => (
               <button key={value} type="button" aria-pressed={side === value} onClick={() => { setSide(value); if (value !== 'both') setFlipped(value === 'b'); }}>
                 {text}
               </button>
@@ -306,12 +328,12 @@ export default function Session() {
   const nextMistake = () => goTo(list.find((i) => i > ply && results[i] === undefined) ?? total, false);
 
   return (
-    <div className="workspace session">
+    <div className={`workspace session${mode === 'review' ? ' open-page' : ''}`}>
       <div className="board-col">
         <div className="coach" role="region" aria-label="Coach">{coach()}</div>
         <PlayerRow name={orientation === 'white' ? black : white} />
         <div className="with-eval">
-          {mode === 'review' && bar && <EvalBar share={bar.share} label={bar.label} flipped={orientation === 'black'} />}
+          {mode === 'review' && bar ? <EvalBar share={bar.share} label={bar.label} flipped={orientation === 'black'} /> : <div className="evalbar-gap" aria-hidden="true" />}
           <div className="review-board">
             <MoveBoard
               fen={fen}
@@ -327,7 +349,7 @@ export default function Session() {
         <PlayerRow name={orientation === 'white' ? white : black} />
       </div>
 
-      <div className="panel wide">
+      <div className="panel">
         {error && (
           <div className="status" role="alert">
             {error} <button type="button" className="text-btn" onClick={retry}>Try again</button>
@@ -342,7 +364,57 @@ export default function Session() {
             <EvalGraph review={review} ply={ply} onSelect={(n) => goTo(n)} />
           </div>
         )}
-        <section className={`card move-list${mode === 'review' ? ' short' : ''}`} aria-label="Moves">
+        {mode === 'train' && review && (
+          <div className="panel-tabs" role="tablist" aria-label="Moves or explanation">
+            <button type="button" role="tab" aria-selected={tab === 'moves'} onClick={() => setTab('moves')}>Moves</button>
+            <button type="button" role="tab" aria-selected={tab === 'explain'} onClick={() => setTab('explain')}>Explanation</button>
+          </div>
+        )}
+        {mode === 'train' && (
+          <section className={`card lines${tab === 'explain' ? ' on' : ''}`} aria-label="Explanation">
+            <h1>Explanation</h1>
+            <div className="lines-body">
+              {revealed && position ? (
+                <>
+                  <p className="hint">The engine's best moves here. Press one to try it on the board.</p>
+            {position.lines.slice(0, 3).map((line, i) => {
+              const info = describeLine(position.fen, line, position.lines[0], i);
+              const open = preview?.i === i;
+              const moveList = variation(position.fen, line.pv);
+              const text = line.mate ? `M${Math.abs(line.value)}` : `${line.value > 0 ? '+' : ''}${(line.value / 100).toFixed(1)}`;
+              const tags = [line.move === moves[ply] ? 'played in the game' : '', (now.guess ?? '') === line.move && attempt.at === ply ? 'your answer' : ''].filter(Boolean);
+              return (
+                <div key={line.move} className={`line${open ? ' open' : ''}`}>
+                  <button type="button" className="line-head" aria-expanded={open} onClick={() => setPreview(open ? null : { i, step: 0 })}>
+                    <b>{i + 1}</b>
+                    <strong>{info.san}</strong>
+                    <span className="score">{text}</span>
+                    {tags.length > 0 && <em>{tags.join(', ')}</em>}
+                  </button>
+                  <p className="verdict">{info.verdict}</p>
+                  <p>{info.idea} {info.next} {info.result}</p>
+                  {open && (
+                    <div className="variation" aria-label="Variation">
+                      {moveList.map((m, k) => (
+                        <span key={k}>
+                          {m.label && <small>{m.label}</small>}
+                          <button type="button" aria-current={preview!.step === k} onClick={() => setPreview({ i, step: k })}>{m.san}</button>
+                        </span>
+                      ))}
+                      <button type="button" className="text-btn" onClick={() => setPreview(null)}>Back to the game</button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+                </>
+              ) : (
+                <p className="hint">Once you have solved this position, or used all five tries, the engine's top three moves are explained here, with the ideas behind them.</p>
+              )}
+            </div>
+          </section>
+        )}
+        <section className={`card move-list${mode === 'review' ? ' short' : ''}${tab === 'moves' ? ' on' : ''}`} aria-label="Moves">
           <h1>Moves</h1>
           <div ref={rows}>
             {Array.from({ length: Math.ceil((visible ? cells.length : 0) / 2) }, (_, n) => (
@@ -354,7 +426,7 @@ export default function Session() {
             ))}
           </div>
         </section>
-        <div className="pair">
+        <div className="pair nav">
           <button type="button" className="btn soft tall" aria-label="Previous move" disabled={!review || asking || ply === 0} onClick={() => goTo(ply - 1)}><Icon name="prev" size={24} /></button>
           <button type="button" className="btn soft tall" aria-label="Next move" disabled={!review || asking || ply === total} onClick={() => goTo(ply + 1)}><Icon name="next" size={24} /></button>
         </div>
@@ -365,7 +437,7 @@ export default function Session() {
         ) : (
           <div className="pair">
             <button type="button" className="btn soft" onClick={() => setFlipped(!flipped)}>Flip board</button>
-            <button type="button" className="btn soft" onClick={() => { setMode('train'); setPly(0); setReached(0); setResults({}); setAttempt({ at: -1, wrong: 0 }); setShowBest(false); }}>
+            <button type="button" className="btn soft" onClick={() => { setMode('train'); setPly(0); setReached(0); setResults({}); setAttempt({ at: -1, wrong: 0 }); setShowBest(false); setPreview(null); }}>
               Train again
             </button>
           </div>

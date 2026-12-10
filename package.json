@@ -11,7 +11,8 @@
     "engine": "node scripts/copy-engine.mjs",
     "predev": "npm run engine",
     "prebuild": "npm run engine",
-    "prebuild:preview": "npm run engine"
+    "prebuild:preview": "npm run engine",
+    "postbuild": "node scripts/prerender.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

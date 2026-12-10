@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useSeo } from '../lib/seo';
 import { Link, useNavigate } from 'react-router-dom';
 import Logo from '../components/Logo';
 import { useAuth } from '../lib/auth';
@@ -9,6 +10,7 @@ const LOCAL_FILE = window.location.protocol === 'file:';
 const back = () => (LOCAL_FILE ? undefined : window.location.origin + '/login');
 
 export default function Login() {
+  useSeo({ title: 'Sign in | LineCheck.Com', path: '/', noindex: true });
   const { user, recovering } = useAuth();
   const navigate = useNavigate();
   const [signup, setSignup] = useState(false);

@@ -12,7 +12,7 @@ export function positionProblem(position: Position, turn: Color): string | null 
     new Chess(toFen(position, turn));
     // The side that just moved must not still be in check.
     if (new Chess(toFen(position, turn === 'w' ? 'b' : 'w')).inCheck()) {
-      return `${turn === 'w' ? 'Brown' : 'White'} is in check, so it must be their turn.`;
+      return `${turn === 'w' ? 'Black' : 'White'} is in check, so it must be their turn.`;
     }
   } catch {
     return 'This position is not possible in chess.';

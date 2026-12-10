@@ -63,7 +63,9 @@ export default function MoveBoard({ fen, last = [], orientation, marks = {}, arr
   };
 
   const styles: Record<string, CSSProperties> = {};
-  last.forEach((square) => (styles[square] = LAST));
+  // Only the square the piece moved to is marked, not the one it left.
+  const arrived = last.at(-1);
+  if (arrived) styles[arrived] = LAST;
   if (chess.inCheck()) {
     const king = chess.findPiece({ type: 'k', color: chess.turn() })[0];
     if (king) styles[king] = CHECK;

@@ -16,7 +16,7 @@ const NAMES: Record<PieceType, string> = {
   K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn',
 };
 
-export const pieceName = (p: Piece) => `${p[0] === 'w' ? 'White' : 'Brown'} ${NAMES[p[1] as PieceType]}`;
+export const pieceName = (p: Piece) => `${p[0] === 'w' ? 'White' : 'Black'} ${NAMES[p[1] as PieceType]}`;
 
 export function startPosition(): Position {
   const back: PieceType[] = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];

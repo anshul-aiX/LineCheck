@@ -1,5 +1,6 @@
 import { useSettings } from '../lib/settings';
 import { FILES, GLYPH, type PieceType, type Position } from '../lib/chess';
+import SimplePiece from './PieceSvg';
 
 interface Props {
   position: Position;
@@ -25,7 +26,11 @@ export default function Board({ position, highlight = [], coordinates = true, la
           <div key={name} className={`square ${tone}`}>
             {labels && col === 0 && <span className="rank">{rank}</span>}
             {labels && row === 7 && <span className="file">{FILES[col]}</span>}
-            {piece && <span className={`piece ${piece[0]}`}>{GLYPH[piece[1] as PieceType]}</span>}
+            {piece && (settings.pieces === 'simple' ? (
+              <span className="piece plain"><SimplePiece type={piece[1] as PieceType} color={piece[0] as 'w' | 'b'} /></span>
+            ) : (
+              <span className={`piece ${piece[0]}`}>{GLYPH[piece[1] as PieceType]}</span>
+            ))}
           </div>
         );
       })}

@@ -10,6 +10,8 @@ import Analysis from './pages/Analysis';
 import Overview from './pages/Overview';
 import Session from './pages/Session';
 import Settings from './pages/Settings';
+import CookieBanner from './components/CookieBanner';
+import { GuidePage, GuidesIndex, TrainingPage } from './pages/Guides';
 import { AuthProvider } from './lib/auth';
 import { SettingsProvider } from './lib/settings';
 import { Contact, Privacy, Terms } from './pages/Legal';
@@ -33,6 +35,7 @@ createRoot(document.getElementById('root')!).render(
     <AuthProvider>
       <Router>
         <ScrollToTop />
+        <CookieBanner />
         <Routes>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
@@ -46,6 +49,10 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/guides" element={<GuidesIndex />} />
+            <Route path="/guides/:slug" element={<GuidePage />} />
+            <Route path="/chess-training-for-club-players" element={<TrainingPage path="/chess-training-for-club-players" />} />
+            <Route path="/chess-training-for-advanced-players" element={<TrainingPage path="/chess-training-for-advanced-players" />} />
           </Route>
           <Route path="/login" element={<Login />} />
           <Route path="*" element={<Navigate to="/" replace />} />

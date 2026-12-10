@@ -49,8 +49,8 @@ export function play(game: Game, from: string, to: string, promotion?: string): 
 }
 
 export function statusText(chess: Chess): string {
-  const side = chess.turn() === 'w' ? 'White' : 'Brown';
-  if (chess.isCheckmate()) return `Checkmate. ${side === 'White' ? 'Brown' : 'White'} wins.`;
+  const side = chess.turn() === 'w' ? 'White' : 'Black';
+  if (chess.isCheckmate()) return `Checkmate. ${side === 'White' ? 'Black' : 'White'} wins.`;
   if (chess.isStalemate()) return 'Stalemate. Draw.';
   if (chess.isInsufficientMaterial()) return 'Draw: not enough pieces to mate.';
   if (chess.isThreefoldRepetition()) return 'Draw by repetition.';

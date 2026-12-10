@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useSeo } from '../lib/seo';
 import { Chess } from 'chess.js';
 import Board from '../components/Board';
 import EvalBar from '../components/EvalBar';
@@ -12,6 +13,7 @@ import { GRADES } from '../lib/review';
 import { useReview } from '../lib/useReview';
 
 export default function Overview() {
+  useSeo({ title: 'Game overview | LineCheck.Com', path: '/', noindex: true });
   const { record, moves, hasGame, review, progress, loading, error, retry } = useReview();
   const white = record?.white ?? 'Player 1';
   const black = record?.black ?? 'Player 2';
@@ -31,7 +33,7 @@ export default function Overview() {
             <div className={hasGame ? 'blurred' : undefined}>
               <Board
                 position={(lastFen && fromFen(lastFen)?.position) || startPosition()}
-                highlight={lastMove ? [lastMove.slice(0, 2), lastMove.slice(2, 4)] : []}
+                highlight={lastMove ? [lastMove.slice(2, 4)] : []}
                 label={hasGame ? 'Final position of the game' : 'Starting position'}
               />
             </div>

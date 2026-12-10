@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useSeo } from '../lib/seo';
 import Icon from '../components/Icon';
 
 const OPTIONS = [
@@ -7,6 +8,7 @@ const OPTIONS = [
 ] as const;
 
 export default function Choose() {
+  useSeo({ title: 'Engine Training | LineCheck.Com', path: '/', noindex: true });
   return (
     <div className="choose">
       <h1>Engine Training</h1>

@@ -1,10 +1,13 @@
+import { chessSounds } from './chessSounds';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 export interface Settings {
-  theme: 'light' | 'dark';
+  theme: 'light' | 'dark' | 'forest';
+  pieces: 'classic' | 'simple';
   board: 'classic' | 'walnut' | 'honey';
   coordinates: boolean;
   sounds: boolean;
+  soundStyle: 'natural' | 'classic';
   haptics: boolean;
   engineLines: 1 | 2 | 3;
   strength: 'fast' | 'normal' | 'deep';
@@ -13,7 +16,7 @@ export interface Settings {
 }
 
 const DEFAULTS: Settings = {
-  theme: 'light', board: 'classic', coordinates: true, sounds: true, haptics: true,
+  theme: 'forest', pieces: 'classic', board: 'classic', coordinates: true, sounds: true, soundStyle: 'natural', haptics: true,
   engineLines: 3, strength: 'normal', chesscom: '', lichess: '',
 };
 const KEY = 'linecheck.settings';
@@ -39,6 +42,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState(load);
 
   useEffect(() => {
+    chessSounds.enabled = settings.sounds;
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.board = settings.board;
     try {
