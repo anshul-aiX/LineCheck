@@ -84,14 +84,14 @@ const TRAINING = [
   {
     path: '/chess-training-for-club-players',
     kind: 'training',
-    title: 'Chess Training for Club Players: Weekly Plan',
+    title: 'Chess Training for 1600-2000 Rated Club Players',
     h1: 'Chess training for club players',
-    description: 'A practical weekly chess training plan for club players (roughly 1000 to 1800): tactics, endgames, openings and the one habit that stops repeat mistakes. Free tools included.',
-    summary: 'What to practise, in what order, and how to turn your own games into training.',
+    description: 'A weekly chess training plan for club players rated about 1600 to 2000 on Chess.com (or the equivalent on Lichess): tactics, endgames, openings and training on your own mistakes. Free.',
+    summary: 'For players rated about 1600 to 2000: what to practise, in what order, and how to turn your own games into training.',
     body: [
       ['What “club level” means here', [
-        'Club players are the large middle of chess: roughly 1000 to 1800 on Chess.com or Lichess, though ratings differ between sites and time controls. You know how the pieces move and the basic ideas, you win and lose games that feel close, and you have probably stopped improving as fast as you did in your first year.',
-        'At this level the plateau almost never comes from missing deep strategy. It comes from a small set of habits that repeat: leaving a piece undefended, missing a one-move threat, rushing in a quiet position, or going wrong in the same opening line again and again.',
+        'This page is for club players rated roughly 1600 to 2000 on Chess.com, or the equivalent on Lichess. Lichess ratings usually run higher than Chess.com for the same strength, so use whichever site you play on and think in terms of the same level of play. You know the basic ideas, you win and lose games that feel close, and you have probably stopped improving as fast as you did in your first year.',
+        'At this level the plateau rarely comes from missing deep strategy. It comes from a small set of habits that repeat: overlooking a two-move tactic, rushing in a quiet position, misjudging a middlegame plan, or going wrong in the same opening line again and again.',
       ]],
       ['The one idea: train on your own mistakes', [
         'Generic puzzles and courses help, but they teach positions that are not yours. Your own games show the exact mistakes you make under real pressure, in the openings you actually play. A mistake you have already made once is the most likely mistake you will make again.',
@@ -120,6 +120,7 @@ const TRAINING = [
       ]],
     ],
     faq: [
+      ['What is the best chess training for players rated 1600 to 2000?', 'The most reliable approach is to train on your own games: find the moments that decided them, try to find the better move yourself, then understand why it is better. Add regular tactics practice, a small opening repertoire and core endgames. Engine Training on LineCheck does the first part for you.'],
       ['How long does it take to improve at chess as a club player?', 'It depends on how much you train and how you train. Players who review their games and practise tactics several times a week often see fewer blunders within a few weeks, and rating gains tend to follow over months. There is no guaranteed timetable.'],
       ['How many games should I review each week?', 'Two or three, reviewed properly, are better than ten skimmed. Choose games where you felt confused or lost unexpectedly.'],
       ['Should I use an engine while I play?', 'No. Use the engine only after the game. Using it during play is cheating on most sites and also stops you from building your own calculation.'],
@@ -131,13 +132,13 @@ const TRAINING = [
   {
     path: '/chess-training-for-advanced-players',
     kind: 'training',
-    title: 'Chess Training for Advanced Players',
+    title: 'Chess Training for 2000-2400 Rated Players',
     h1: 'Chess training for advanced players',
-    description: 'How advanced chess players (roughly 1800 and above) train: calculation, critical positions, opening understanding, endgame technique and engine-assisted game review.',
-    summary: 'How to keep improving once the easy gains are gone.',
+    description: 'How strong chess players rated about 2000 to 2400 on Chess.com (or the Lichess equivalent) train: calculation, critical positions, opening structures, endgames and engine-assisted review.',
+    summary: 'For players rated about 2000 to 2400: how to keep improving once the easy gains are gone.',
     body: [
       ['Why progress slows at the top', [
-        'Beyond roughly 1800, the obvious mistakes are gone and results are decided by smaller things: a slightly wrong evaluation of a quiet position, a calculation that stops one move too early, a tired decision late in a long game, or an opening line you understood only on the surface. Gains come from sharper, more specific training, and generic advice stops being enough.',
+        'This page is for players rated roughly 2000 to 2400 on Chess.com, or the equivalent on Lichess. Beyond roughly 1800, the obvious mistakes are gone and results are decided by smaller things: a slightly wrong evaluation of a quiet position, a calculation that stops one move too early, a tired decision late in a long game, or an opening line you understood only on the surface. Gains come from sharper, more specific training, and generic advice stops being enough.',
       ]],
       ['Classify your errors before you train', [
         'Review a batch of your losses and your drawn games that should have been wins, and give every serious error one label: calculation, evaluation, opening, endgame technique, time management or psychology. A pattern appears quickly. Two players at the same rating can need completely different training, so find yours before you pick a plan.',
@@ -163,6 +164,7 @@ const TRAINING = [
       ]],
     ],
     faq: [
+      ['What is the best chess training for players rated 2000 to 2400?', 'Targeted work on your own weaknesses: classify your errors, train calculation on positions from your games, build a small bank of critical positions you revisit, and study the pawn structures from your openings. Use an engine to compare the top few moves and understand why they work, not to copy lines.'],
       ['How should advanced players use engine analysis?', 'Use it after the game to find the decisive moments, compare the top few engine moves, and understand the ideas behind them. Avoid just copying the top line without knowing why it works.'],
       ['How do I improve calculation in chess?', 'Practise on positions from your own games. Write candidate moves, calculate each line to a quiet position without touching the pieces, then check with an engine and study where your calculation stopped or went wrong.'],
       ['How often should I review my games?', 'Review every serious loss and any game where the result surprised you. Then, once a month, look at all your errors together to find patterns.'],
@@ -232,7 +234,7 @@ export const CONTENT_PAGES = [...TRAINING_PAGES, ...GUIDE_PAGES];
 
 // Pages without long text: only their search-result text is defined here.
 export const STATIC_PAGES = [
-  { path: '/', title: 'LineCheck.Com: Chess Training for Club and Advanced Players', description: 'Train on your own chess mistakes. Free Stockfish game review for Chess.com, Lichess and PGN games, then find the better move yourself with five tries, hints and explanations.', h1: 'Chess training that starts with your own mistakes', intro: 'Load a game from Chess.com, Lichess or a PGN. Stockfish finds your mistakes, then you try to find the better move yourself.' },
+  { path: '/', title: 'LineCheck.Com: Chess Training for 1600-2400 Rated Players', description: 'Chess training for players rated about 1600 to 2400 on Chess.com or the Lichess equivalent. Free Stockfish game review, then find the better move yourself with five tries, hints and explanations.', h1: 'Chess training that starts with your own mistakes', intro: 'Built for players rated about 1600 to 2400 on Chess.com or the equivalent on Lichess. Load a game from Chess.com, Lichess or a PGN. Stockfish finds your mistakes, then you try to find the better move yourself.' },
   { path: '/guides', title: 'Chess Guides: Review, Blunders, Training | LineCheck.Com', description: 'Guides on reviewing chess games, stopping blunders, calculation and training for club and advanced players.', h1: 'Guides' },
   { path: '/privacy', title: 'Privacy Policy | LineCheck.Com', description: 'How LineCheck.Com handles your data, cookies and accounts.', h1: 'Privacy Policy' },
   { path: '/terms', title: 'Terms of Use | LineCheck.Com', description: 'The terms for using LineCheck.Com.', h1: 'Terms of Use' },

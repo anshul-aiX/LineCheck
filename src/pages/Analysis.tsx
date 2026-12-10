@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSeo } from '../lib/seo';
+import { useHold } from '../lib/useHold';
 import { Link } from 'react-router-dom';
 import EvalBar from '../components/EvalBar';
 import Icon from '../components/Icon';
@@ -125,6 +126,8 @@ export default function Analysis() {
   };
   const back = () => node.parent >= 0 && goTo(node.parent);
   const next = () => node.children.length && goTo(node.children[0]);
+  const holdBack = useHold(() => { back(); });
+  const holdNext = useHold(() => { next(); });
 
   useEffect(() => {
     if (editing) return;
@@ -222,7 +225,7 @@ export default function Analysis() {
   const orientation = flipped ? 'black' : 'white';
 
   return (
-    <div className="workspace">
+    <div className={`workspace ${editing ? 'editing' : 'viewing'}`}>
       <h1 className="page-title">{editing ? 'Edit Position' : 'Analysis Board'}</h1>
       {record && !editing && (
         <div className="loaded">
@@ -330,20 +333,15 @@ export default function Analysis() {
               )}
             </div>
             <section className={`card moves-box${engineOn ? ' compact' : ''}`} aria-label="Moves">
-              <header>
-                <h2>Moves</h2>
-                <button type="button" className="text-btn" onClick={() => startOver(newGame())}>New game</button>
-              </header>
               <div role="status" className="game-status">{statusText(chess)}</div>
               <MoveList game={game} onSelect={goTo} />
-              <div className="move-nav">
-                <button type="button" aria-label="First move" disabled={node.parent < 0} onClick={() => goTo(0)}>|‹</button>
-                <button type="button" aria-label="Previous move" disabled={node.parent < 0} onClick={back}><Icon name="prev" size={20} /></button>
-                <button type="button" aria-label="Next move" disabled={!node.children.length} onClick={next}><Icon name="next" size={20} /></button>
-                <button type="button" aria-label="Last move" disabled={!node.children.length} onClick={() => goTo(lineEnd())}>›|</button>
+              <div className="moves-foot">
+                <button type="button" className="text-btn" onClick={() => startOver(newGame())}>New game</button>
               </div>
             </section>
-            <div className="pair">
+            <div className="action-row">
+              <button type="button" {...holdBack} className="btn soft icon hold" aria-label="Previous move" disabled={node.parent < 0}><Icon name="prev" size={22} /></button>
+              <button type="button" {...holdNext} className="btn soft icon hold" aria-label="Next move" disabled={!node.children.length}><Icon name="next" size={22} /></button>
               <button type="button" className="btn soft" onClick={() => setFlipped(!flipped)}>Flip board</button>
               <button type="button" className="btn soft" onClick={openEditor}>Edit Position</button>
             </div>

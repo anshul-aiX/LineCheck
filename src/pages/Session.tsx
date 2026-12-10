@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSeo } from '../lib/seo';
+import { useHold } from '../lib/useHold';
 import { Link } from 'react-router-dom';
 import { Chess } from 'chess.js';
 import EvalBar from '../components/EvalBar';
@@ -127,6 +128,9 @@ export default function Session() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+
+  const holdPrev = useHold(() => { if (review && !asking) goTo(ply - 1); });
+  const holdNext = useHold(() => { if (review && !asking) goTo(ply + 1); });
 
   if (!hasGame) {
     return (
@@ -427,8 +431,8 @@ export default function Session() {
           </div>
         </section>
         <div className="pair nav">
-          <button type="button" className="btn soft tall" aria-label="Previous move" disabled={!review || asking || ply === 0} onClick={() => goTo(ply - 1)}><Icon name="prev" size={24} /></button>
-          <button type="button" className="btn soft tall" aria-label="Next move" disabled={!review || asking || ply === total} onClick={() => goTo(ply + 1)}><Icon name="next" size={24} /></button>
+          <button type="button" {...holdPrev} className="btn soft tall hold" aria-label="Previous move" disabled={!review || asking || ply === 0}><Icon name="prev" size={24} /></button>
+          <button type="button" {...holdNext} className="btn soft tall hold" aria-label="Next move" disabled={!review || asking || ply === total}><Icon name="next" size={24} /></button>
         </div>
         {mode === 'train' ? (
           <button type="button" className="btn outline" disabled={!review || asking || ply === total} onClick={nextMistake}>

@@ -87,7 +87,7 @@ export default function MoveList({ game, onSelect }: { game: Game; onSelect: (id
 
   return (
     <div className="move-scroll" ref={box}>
-      {rows.length ? rows : <p className="hint">Make a move on the board and it will appear here.</p>}
+      {rows.length ? rows : null}
     </div>
   );
 }

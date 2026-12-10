@@ -27,7 +27,8 @@ const FEATURES = [
 
 const FAQS = [
   ['Is LineCheck free?', 'Yes. Game review and Engine Training are free to use.'],
-  ['What is the best chess training for club players?', 'Train on your own games: review them, find the moments that decided them, and try to find the better move yourself. Engine Training on LineCheck does exactly this, then explains the engine’s top three moves.'],
+  ['What is the best chess training for players rated 1600 to 2400?', 'Train on your own games: review them, find the moments that decided them, and try to find the better move yourself. Engine Training on LineCheck does exactly this, then explains the engine’s top three moves.'],
+  ['Which rating is LineCheck made for?', 'It is built for players rated roughly 1600 to 2400 on Chess.com, or the equivalent on Lichess, though anyone can use it.'],
   ['Do I need an account?', 'No. Enter a username or paste a PGN to start. Your training streak is saved in this browser.'],
   ['Which games can I review?', 'Games from Chess.com and Lichess, plus any game in PGN format.'],
   ['What does the report show?', 'Move grades, accuracy, an evaluation graph, the opening, engine lines and your biggest mistake.'],
@@ -57,7 +58,7 @@ export default function Home() {
     }
   };
 
-  useSeo({ title: 'LineCheck.Com: Chess Training for Club and Advanced Players', description: 'Train on your own chess mistakes. Free Stockfish game review for Chess.com, Lichess and PGN games, then find the better move yourself with five tries, hints and explanations.', path: '/' });
+  useSeo({ title: 'LineCheck.Com: Chess Training for 1600-2400 Rated Players', description: 'Chess training for players rated about 1600 to 2400 on Chess.com or the Lichess equivalent. Free Stockfish game review, then find the better move yourself with five tries, hints and explanations.', path: '/' });
 
   return (
     <div className="home">
@@ -66,7 +67,7 @@ export default function Home() {
       <div className="home-body">
         <section id="review" className="hero">
           <h1>Check every line. Find the move you missed.</h1>
-          <p>Free chess game review and training for club and advanced players. Load your Chess.com, Lichess or PGN games, see every move graded, then train by finding the better move yourself.</p>
+          <p>Chess training for players rated about 1600 to 2400 on Chess.com (or the equivalent on Lichess). Free game review, then train by finding the better move yourself. Load your Chess.com, Lichess or PGN games and see every move graded.</p>
           <div className="review-box">
             <div className="tabs" role="group" aria-label="Game source">
               {(Object.keys(SOURCES) as Source[]).map((key) => (
@@ -128,11 +129,11 @@ export default function Home() {
           <h2>Chess training for your level</h2>
           <div className="level-cards">
             <Link to="/chess-training-for-club-players" className="card guide-card">
-              <strong>Chess training for club players</strong>
+              <strong>Chess training for 1600–2000 players</strong>
               <span>A weekly plan built on your own games: tactics, endgames, openings and a blunder check.</span>
             </Link>
             <Link to="/chess-training-for-advanced-players" className="card guide-card">
-              <strong>Chess training for advanced players</strong>
+              <strong>Chess training for 2000–2400 players</strong>
               <span>Calculation, critical positions and engine-assisted review for players who want the next step.</span>
             </Link>
           </div>
