@@ -65,7 +65,7 @@ export default function Settings() {
           <Choice label="Mode" value={s.theme} onChange={(theme) => update({ theme })} options={[['light', 'Light mode'], ['dark', 'Dark mode'], ['forest', 'Dark Forest']]} />
         </Row>
         <Row label="Piece style" hint="Classic has the engraved look. Simple is plain and flat.">
-          <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['classic', 'Classic'], ['simple', 'Simple']]} />
+          <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['classic', 'Classic'], ['simple', 'Simple'], ['cburnett', 'Lichess']]} />
         </Row>
         <Row label="Board colours" hint={s.theme === 'forest' ? 'Dark Forest always uses a black and white board' : undefined}>
           <Choice label="Board colours" value={s.board} onChange={(board) => update({ board })} options={[['classic', 'Classic'], ['walnut', 'Walnut'], ['honey', 'Honey']]} />

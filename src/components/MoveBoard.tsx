@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Chess, type Square } from 'chess.js';
 import type { ChessboardOptions } from 'react-chessboard';
 import PlayBoard from './PlayBoard';
-import { GLYPH, pieceName } from '../lib/chess';
+import { pieceName } from '../lib/chess';
+import { PieceGlyph } from './Cburnett';
 import { feedback } from '../lib/feedback';
 import { useSettings } from '../lib/settings';
 
@@ -36,7 +37,10 @@ export default function MoveBoard({ fen, last = [], orientation, marks = {}, arr
     setPromotion(null);
   }, [fen, onMove === undefined]);
 
-  const targets = selected ? chess.moves({ square: selected as Square, verbose: true }) : [];
+  const targets = useMemo(
+    () => (selected ? chess.moves({ square: selected as Square, verbose: true }) : []),
+    [chess, selected],
+  );
   const isMine = (square: string) => !!onMove && chess.get(square as Square)?.color === chess.turn();
 
   const tryMove = (from: string, to: string): boolean => {
@@ -87,7 +91,7 @@ export default function MoveBoard({ fen, last = [], orientation, marks = {}, arr
           arrows: selected ? [] : arrows,
           allowDragOffBoard: false,
           canDragPiece: ({ square }) => !!square && isMine(square),
-          onPieceDrag: ({ square }) => setSelected(square),
+          onPieceDrag: ({ square }) => setSelected((cur) => (cur === square ? cur : square)),
           onSquareClick: ({ square }) => clickSquare(square),
           onPieceDrop: ({ sourceSquare, targetSquare }) =>
             !!targetSquare && targetSquare !== sourceSquare && tryMove(sourceSquare, targetSquare),
@@ -104,7 +108,7 @@ export default function MoveBoard({ fen, last = [], orientation, marks = {}, arr
                 aria-label={pieceName(`${chess.turn()}${t}`)}
                 onClick={() => onMove?.(promotion.from, promotion.to, t.toLowerCase())}
               >
-                {GLYPH[t]}
+                <PieceGlyph code={`${chess.turn()}${t}`} />
               </button>
             ))}
           </div>

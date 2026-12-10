@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSeo } from '../lib/seo';
+import { PieceGlyph } from '../components/Cburnett';
 import { useHold } from '../lib/useHold';
 import { Link } from 'react-router-dom';
 import EvalBar from '../components/EvalBar';
@@ -7,7 +8,7 @@ import Icon from '../components/Icon';
 import MoveBoard from '../components/MoveBoard';
 import MoveList from '../components/MoveList';
 import PlayBoard from '../components/PlayBoard';
-import { fromFen, GLYPH, PIECE_TYPES, pieceName, startPosition, toFen, type Color, type Piece, type Position } from '../lib/chess';
+import { fromFen, PIECE_TYPES, pieceName, startPosition, toFen, type Color, type Piece, type Position } from '../lib/chess';
 import { scoreText, STRENGTH, useEngine, whiteShare, type Request } from '../lib/engine';
 import { clearCurrent, currentGame, loadTree, saveGame, savedGames, saveTree } from '../lib/games';
 import { cueFor, feedback } from '../lib/feedback';
@@ -278,7 +279,7 @@ export default function Analysis() {
               <div role="group" aria-label="Pieces">
                 {PALETTE.map((p) => (
                   <button key={p} type="button" className={`swatch piece ${p[0]}`} aria-label={pieceName(p)} aria-pressed={tool === p} onClick={() => setTool(p)}>
-                    {GLYPH[p[1] as keyof typeof GLYPH]}
+                    <PieceGlyph code={p} />
                   </button>
                 ))}
               </div>

@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 export interface Settings {
   theme: 'light' | 'dark' | 'forest';
-  pieces: 'classic' | 'simple';
+  pieces: 'classic' | 'simple' | 'cburnett';
   board: 'classic' | 'walnut' | 'honey';
   coordinates: boolean;
   sounds: boolean;

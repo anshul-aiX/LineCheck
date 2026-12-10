@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSeo } from '../lib/seo';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import GameList, { outcome } from '../components/GameList';
-import { saveGame, savedGames, type GameRecord } from '../lib/games';
+import { openGame, saveGame, savedGames, type GameRecord } from '../lib/games';
 import { fetchGames, type Page, type Site } from '../lib/online';
 import { useSettings } from '../lib/settings';
 
@@ -73,6 +73,30 @@ export default function Games() {
     setAttempt((n) => n + 1);
   };
 
+  const navigate = useNavigate();
+  // Opens the newest game of this player and goes straight to its review.
+  const latest = async () => {
+    const username = name.trim();
+    if (!username) return setError('Enter a username first.');
+    setLoading(true);
+    setError('');
+    setNote('');
+    try {
+      const found = await fetchGames(tab, username, {});
+      const newest = found.games[0];
+      if (!newest) {
+        setError('No games found for that username.');
+      } else {
+        openGame(newest);
+        navigate('/training/overview');
+        return;
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setLoading(false);
+  };
+
   const loadMore = async () => {
     if (!page?.more) return;
     setLoading(true);
@@ -131,6 +155,7 @@ export default function Games() {
             <input type="date" value={until} min={since || undefined} onChange={(e) => setUntil(e.target.value)} />
           </label>
           <button type="submit" className="btn primary">Show games</button>
+          <button type="button" className="btn gold" disabled={loading} onClick={latest}>Latest game</button>
           {(since || until) && (
             <button type="button" className="text-btn" onClick={() => { setSince(''); setUntil(''); }}>Clear dates</button>
           )}

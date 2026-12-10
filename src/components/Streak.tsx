@@ -1,19 +1,18 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Icon from './Icon';
 import { bestStreak, currentStreak, dayKey, trainingDays } from '../lib/streak';
 
 export default function Streak() {
   const [days] = useState(trainingDays);
   const today = new Date();
-  const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  // Only the current month is shown.
+  const month = new Date(today.getFullYear(), today.getMonth(), 1);
 
   const current = currentStreak(days, today);
   const doneToday = days.has(dayKey(today));
   const blanks = (month.getDay() + 6) % 7; // weeks start on Monday
   const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const title = month.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-  const move = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1));
 
   return (
     <section className="card streak" aria-label="Training streak">
@@ -33,9 +32,7 @@ export default function Streak() {
 
       <div className="calendar">
         <div className="calendar-head">
-          <button type="button" className="btn soft icon" aria-label="Previous month" onClick={() => move(-1)}><Icon name="prev" size={18} /></button>
-          <b aria-live="polite">{title}</b>
-          <button type="button" className="btn soft icon" aria-label="Next month" onClick={() => move(1)}><Icon name="next" size={18} /></button>
+          <b>{title}</b>
         </div>
         <div className="calendar-grid">
           {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => <small key={d}>{d}</small>)}

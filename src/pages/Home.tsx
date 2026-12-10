@@ -176,6 +176,9 @@ export default function Home() {
         <p className="legal">© 2026 LineCheck.Com. Not affiliated with Chess.com, Lichess or Stockfish. Analysis by{' '}
           <a href="https://github.com/nmrugg/stockfish.js">Stockfish.js</a>, licensed under{' '}
           <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3</a>.{' '}
+          Lichess piece set “cburnett” by{' '}
+          <a href="https://en.wikipedia.org/wiki/User:Cburnett">Colin M.L. Burnett</a>, licensed under{' '}
+          <a href="https://www.gnu.org/licenses/gpl-2.0.txt">GPLv2+</a>.{' '}
           <a href="https://github.com/anshul-aiX/linecheck">Source code</a>.</p>
       </footer>
     </div>

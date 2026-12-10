@@ -1,6 +1,7 @@
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { GLYPH, PIECE_TYPES } from '../lib/chess';
 import SimplePiece from './PieceSvg';
+import { CburnettPiece } from './Cburnett';
 import { useSettings } from '../lib/settings';
 
 // The site's white-and-brown pieces, drawn for react-chessboard.
@@ -34,13 +35,17 @@ const simple: NonNullable<ChessboardOptions['pieces']> = Object.fromEntries(
   ),
 );
 
+const lichess: NonNullable<ChessboardOptions['pieces']> = Object.fromEntries(
+  ['w', 'b'].flatMap((color) => PIECE_TYPES.map((type) => [`${color}${type}`, () => <CburnettPiece code={`${color}${type}`} />])),
+);
+
 export default function PlayBoard({ options }: { options: ChessboardOptions }) {
   const { settings } = useSettings();
   return (
     <div className="board-frame">
       <Chessboard
         options={{
-          pieces: settings.pieces === 'simple' ? simple : pieces,
+          pieces: settings.pieces === 'simple' ? simple : settings.pieces === 'cburnett' ? lichess : pieces,
           showNotation: settings.coordinates,
           lightSquareStyle: { backgroundColor: 'var(--light)' },
           darkSquareStyle: { backgroundColor: 'var(--dark)' },
@@ -50,8 +55,11 @@ export default function PlayBoard({ options }: { options: ChessboardOptions }) {
           alphaNotationStyle: { position: 'absolute', bottom: 1, right: 3, fontSize: 'clamp(8px, 2.2vw, 11px)', lineHeight: 1, userSelect: 'none' },
           numericNotationStyle: { position: 'absolute', top: 2, left: 2, fontSize: 'clamp(8px, 2.2vw, 11px)', lineHeight: 1, userSelect: 'none' },
           dropSquareStyle: { boxShadow: 'inset 0 0 0 4px rgba(255,253,246,.85)' },
-          animationDurationInMs: 260,
-          dragActivationDistance: 5,
+          animationDurationInMs: 170,
+          // Pick a piece up after a tiny movement so it follows the finger straight away.
+          dragActivationDistance: 2,
+          draggingPieceStyle: { transform: 'scale(1.12)', transition: 'none', cursor: 'grabbing', filter: 'drop-shadow(0 6px 8px rgba(0,0,0,.35))' },
+          draggingPieceGhostStyle: { opacity: 0.3, transition: 'none' },
           allowDrawingArrows: true,
           ...options,
         }}
