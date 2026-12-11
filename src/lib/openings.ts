@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
+import data from './openings.json';
 
-// Common opening lines, used to mark "Book" moves. Add more lines to extend it.
+// Extra lines kept from before; the named openings below come from the Lichess opening database (CC0).
 const LINES = [
   'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O',
   'e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6',
@@ -65,18 +66,42 @@ const LINES = [
 // Placement, side to move and castling rights identify a position.
 export const bookKey = (fen: string) => fen.split(' ').slice(0, 3).join(' ');
 
+export interface Opening { eco: string; name: string }
+
 let positions: Set<string> | undefined;
+let names: Map<string, Opening> | undefined;
+
+function build() {
+  if (positions && names) return;
+  positions = new Set();
+  names = new Map();
+  const play = (line: string, opening?: Opening) => {
+    const chess = new Chess();
+    for (const san of line.split(' ')) {
+      try {
+        chess.move(san);
+      } catch {
+        return;
+      }
+      positions!.add(bookKey(chess.fen()));
+    }
+    if (opening) names!.set(bookKey(chess.fen()), opening);
+  };
+  for (const line of LINES) play(line);
+  for (const [eco, name, line] of data as [string, string, string][]) play(line, { eco, name });
+}
 
 export function isBook(fen: string): boolean {
-  if (!positions) {
-    positions = new Set();
-    for (const line of LINES) {
-      const chess = new Chess();
-      for (const san of line.split(' ')) {
-        chess.move(san);
-        positions.add(bookKey(chess.fen()));
-      }
-    }
+  build();
+  return positions!.has(bookKey(fen));
+}
+
+/** The latest named opening reached by a list of positions (before any move first, then after each). */
+export function openingFor(fens: string[]): Opening | undefined {
+  build();
+  for (let i = fens.length - 1; i >= 0; i--) {
+    const found = names!.get(bookKey(fens[i]));
+    if (found) return found;
   }
-  return positions.has(bookKey(fen));
+  return undefined;
 }

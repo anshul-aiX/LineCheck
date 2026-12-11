@@ -67,8 +67,11 @@ export default function Settings() {
         <Row label="Piece style" hint="Classic has the engraved look. Simple is plain and flat.">
           <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['classic', 'Classic'], ['simple', 'Simple'], ['cburnett', 'Lichess']]} />
         </Row>
-        <Row label="Board colours" hint={s.theme === 'forest' ? 'Dark Forest always uses a black and white board' : undefined}>
-          <Choice label="Board colours" value={s.board} onChange={(board) => update({ board })} options={[['classic', 'Classic'], ['walnut', 'Walnut'], ['honey', 'Honey']]} />
+        <Row label="Board colours" hint={s.theme === 'forest' ? 'Classic is the black and white board in Dark Forest' : 'Works in every theme'}>
+          <Choice label="Board colours" value={s.board} onChange={(board) => update({ board })} options={[['classic', 'Classic'], ['green', 'Chess.com green'], ['grey', 'Grey and white'], ['mint', 'Light green and white'], ['soft', 'Soft brown (low contrast)'], ['walnut', 'Walnut'], ['honey', 'Honey'], ['mono', 'Black and white']]} />
+        </Row>
+        <Row label="Piece colours" hint="Soft is pale and low contrast, easier on the eyes">
+          <Choice label="Piece colours" value={s.tone} onChange={(tone) => update({ tone })} options={[['normal', 'Normal'], ['soft', 'Soft (eye friendly)']]} />
         </Row>
         <Row label="Board coordinates" hint="Show a–h and 1–8">
           <Toggle label="Board coordinates" on={s.coordinates} onChange={(coordinates) => update({ coordinates })} />

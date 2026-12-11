@@ -13,6 +13,7 @@ import { scoreText, STRENGTH, useEngine, whiteShare, type Request } from '../lib
 import { clearCurrent, currentGame, loadTree, saveGame, savedGames, saveTree } from '../lib/games';
 import { cueFor, feedback } from '../lib/feedback';
 import { useSettings } from '../lib/settings';
+import OpeningName from '../components/OpeningName';
 import { chessAt, newGame, play, statusText, type Game } from '../lib/tree';
 import { positionProblem } from '../lib/validate';
 
@@ -58,6 +59,11 @@ export default function Analysis() {
 
   const chess = useMemo(() => chessAt(game), [game]);
   const node = game.nodes[game.current];
+  const pathFens = useMemo(() => {
+    const fens: string[] = [];
+    for (let n = game.current; n >= 0; n = game.nodes[n].parent) fens.unshift(game.nodes[n].fen);
+    return fens;
+  }, [game]);
   const fen = toFen(position, turn);
 
   useEffect(() => saveTree(game), [game]);
@@ -334,6 +340,7 @@ export default function Analysis() {
               )}
             </div>
             <section className={`card moves-box${engineOn ? ' compact' : ''}`} aria-label="Moves">
+              <OpeningName fens={pathFens} />
               <div role="status" className="game-status">{statusText(chess)}</div>
               <MoveList game={game} onSelect={goTo} />
               <div className="moves-foot">

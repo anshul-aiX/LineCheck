@@ -55,7 +55,7 @@ export default function PlayBoard({ options }: { options: ChessboardOptions }) {
           alphaNotationStyle: { position: 'absolute', bottom: 1, right: 3, fontSize: 'clamp(8px, 2.2vw, 11px)', lineHeight: 1, userSelect: 'none' },
           numericNotationStyle: { position: 'absolute', top: 2, left: 2, fontSize: 'clamp(8px, 2.2vw, 11px)', lineHeight: 1, userSelect: 'none' },
           dropSquareStyle: { boxShadow: 'inset 0 0 0 4px rgba(255,253,246,.85)' },
-          animationDurationInMs: 170,
+          animationDurationInMs: 130,
           // Pick a piece up after a tiny movement so it follows the finger straight away.
           dragActivationDistance: 2,
           draggingPieceStyle: { transform: 'scale(1.12)', transition: 'none', cursor: 'grabbing', filter: 'drop-shadow(0 6px 8px rgba(0,0,0,.35))' },

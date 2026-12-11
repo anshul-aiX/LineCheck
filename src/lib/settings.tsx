@@ -4,7 +4,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 export interface Settings {
   theme: 'light' | 'dark' | 'forest';
   pieces: 'classic' | 'simple' | 'cburnett';
-  board: 'classic' | 'walnut' | 'honey';
+  board: 'classic' | 'walnut' | 'honey' | 'green' | 'grey' | 'mint' | 'soft' | 'mono';
+  tone: 'normal' | 'soft';
   coordinates: boolean;
   sounds: boolean;
   soundStyle: 'natural' | 'classic';
@@ -16,7 +17,7 @@ export interface Settings {
 }
 
 const DEFAULTS: Settings = {
-  theme: 'forest', pieces: 'classic', board: 'classic', coordinates: true, sounds: true, soundStyle: 'natural', haptics: true,
+  theme: 'forest', pieces: 'classic', board: 'classic', tone: 'normal', coordinates: true, sounds: true, soundStyle: 'natural', haptics: true,
   engineLines: 3, strength: 'normal', chesscom: '', lichess: '',
 };
 const KEY = 'linecheck.settings';
@@ -45,6 +46,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     chessSounds.enabled = settings.sounds;
     document.documentElement.dataset.theme = settings.theme;
     document.documentElement.dataset.board = settings.board;
+    document.documentElement.dataset.tone = settings.tone;
     try {
       localStorage.setItem(KEY, JSON.stringify(settings));
     } catch {

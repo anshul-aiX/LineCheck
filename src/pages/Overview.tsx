@@ -5,6 +5,7 @@ import Board from '../components/Board';
 import EvalBar from '../components/EvalBar';
 import GradeBadge from '../components/GradeBadge';
 import PlayerRow from '../components/Players';
+import OpeningName from '../components/OpeningName';
 import Reviewing from '../components/Reviewing';
 import { fromFen, startPosition } from '../lib/chess';
 import { loadedLine } from '../lib/games';
@@ -46,6 +47,7 @@ export default function Overview() {
       <div className="panel wide">
         <section className="card overview" aria-busy={loading}>
           <h1>Game Overview</h1>
+          {review && <OpeningName fens={review.positions.slice(0, 40).map((p) => p.fen)} />}
           <div className="grade-row"><b>Players</b><b className="name">{white}</b><span /><b className="name">{black}</b></div>
           <div className="grade-row accuracy">
             <b>Accuracy</b>
