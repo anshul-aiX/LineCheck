@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 export interface Settings {
   theme: 'light' | 'dark' | 'forest';
   pieces: 'classic' | 'simple' | 'cburnett';
-  board: 'classic' | 'walnut' | 'honey' | 'green' | 'grey' | 'mint' | 'soft' | 'mono';
+  board: 'classic' | 'walnut' | 'honey' | 'green' | 'grey' | 'mint' | 'soft';
   tone: 'normal' | 'soft';
   coordinates: boolean;
   sounds: boolean;
@@ -17,14 +17,17 @@ export interface Settings {
 }
 
 const DEFAULTS: Settings = {
-  theme: 'forest', pieces: 'classic', board: 'classic', tone: 'normal', coordinates: true, sounds: true, soundStyle: 'natural', haptics: true,
+  theme: 'forest', pieces: 'cburnett', board: 'grey', tone: 'normal', coordinates: true, sounds: true, soundStyle: 'natural', haptics: true,
   engineLines: 3, strength: 'normal', chesscom: '', lichess: '',
 };
 const KEY = 'linecheck.settings';
 
 function load(): Settings {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    const saved = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    // The black and white board was removed.
+    if ((saved.board as string) === 'mono') saved.board = 'grey';
+    return saved;
   } catch {
     return DEFAULTS;
   }

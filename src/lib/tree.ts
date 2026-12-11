@@ -57,3 +57,14 @@ export function statusText(chess: Chess): string {
   if (chess.isDraw()) return 'Draw by the fifty-move rule.';
   return `${side} to move${chess.inCheck() ? ' (check)' : ''}`;
 }
+
+/** The game as one line of moves, so a side line can branch off it. */
+export function gameFromMoves(rootFen: string, sans: string[], fens: string[], ucis: string[]): Game {
+  const game = newGame(rootFen);
+  sans.forEach((san, i) => {
+    const id = i + 1;
+    game.nodes[i].children.push(id);
+    game.nodes.push({ id, parent: i, children: [], fen: fens[i + 1], san, from: ucis[i].slice(0, 2), to: ucis[i].slice(2, 4) });
+  });
+  return game;
+}

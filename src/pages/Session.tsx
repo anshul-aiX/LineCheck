@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSeo } from '../lib/seo';
 import { useHold } from '../lib/useHold';
 import { Link } from 'react-router-dom';
@@ -8,12 +8,15 @@ import EvalGraph from '../components/EvalGraph';
 import GradeBadge from '../components/GradeBadge';
 import Icon from '../components/Icon';
 import MoveBoard from '../components/MoveBoard';
+import MoveList from '../components/MoveList';
 import PlayerRow from '../components/Players';
 import Reviewing from '../components/Reviewing';
 import Tries from '../components/Tries';
+import { scoreText, useEngine, whiteShare } from '../lib/engine';
 import { cueFor, feedback } from '../lib/feedback';
 import { useSettings } from '../lib/settings';
 import { recordToday } from '../lib/streak';
+import { chessAt, gameFromMoves, play, type Game } from '../lib/tree';
 import { answers, describeLine, isLost, questions, sanOf, toMove, TRIES, variation, whyBad, whyBest, type Side } from '../lib/training';
 import { useReview } from '../lib/useReview';
 
@@ -45,6 +48,9 @@ export default function Session() {
   // An engine line being looked at on the board: which line, and how many of its moves are played.
   const [preview, setPreview] = useState<{ i: number; step: number } | null>(null);
   const [flipped, setFlipped] = useState(record?.you === 'b');
+  // After training: try other moves on the board. `explore` is the game with the side lines added.
+  const [explore, setExplore] = useState<Game | null>(null);
+  const [engineOn, setEngineOn] = useState(false);
 
   const total = moves.length;
   const rows = useRef<HTMLDivElement>(null);
@@ -74,7 +80,29 @@ export default function Session() {
   const [tab, setTab] = useState<'moves' | 'explain'>('moves');
   useEffect(() => { setTab(revealed ? 'explain' : 'moves'); }, [revealed, ply]);
 
+  const exploreNode = explore ? explore.nodes[explore.current] : null;
+  const onMainLine = !explore || explore.current <= total;
+  const mainPly = explore ? (explore.current <= total ? explore.current : (() => { let n = explore.current; while (n > total) n = explore.nodes[n].parent; return n; })()) : ply;
+  const engineRequest = useMemo(() => {
+    if (!engineOn || mode !== 'review' || !review) return null;
+    const root = review.positions[0].fen;
+    if (explore) {
+      const history = chessAt(explore).history({ verbose: true }).map((m) => m.lan);
+      return { fen: explore.nodes[explore.current].fen, rootFen: root, moves: history, lines: settings.engineLines, strength: settings.strength };
+    }
+    return { fen: review.positions[ply].fen, rootFen: root, moves: moves.slice(0, ply), lines: settings.engineLines, strength: settings.strength };
+  }, [engineOn, mode, review, explore, ply, settings.engineLines, settings.strength]);
+  const { analysis, failed } = useEngine(engineOn, engineRequest);
+  const engineLines = analysis?.lines ?? [];
+
   const goTo = (n: number, sound = true) => {
+    if (explore) {
+      if (n < 0 || n > total) return;
+      setExplore({ ...explore, current: n });
+      setPly(n);
+      if (sound && n > 0) feedback(n === explore.current + 1 ? cueFor(review!.moves[n - 1].san) : 'move', settings);
+      return;
+    }
     if (!review || n === ply || n < 0 || n > total) return;
     setPly(n);
     setReached((r) => Math.max(r, n));
@@ -102,6 +130,33 @@ export default function Session() {
     return () => window.clearTimeout(timer);
   }, [review, mode, ply]);
 
+  /** One move back or forward, along the game or the side line being explored. */
+  const step = (dir: 1 | -1) => {
+    if (!explore) return goTo(ply + dir);
+    const node = explore.nodes[explore.current];
+    const id = dir === -1 ? node.parent : node.children[0];
+    if (id === undefined || id < 0) return;
+    selectNode(id);
+  };
+  const selectNode = (id: number) => {
+    if (!explore || id === explore.current) return;
+    const forward = explore.nodes[id].parent === explore.current;
+    setExplore({ ...explore, current: id });
+    if (id <= total) setPly(id);
+    feedback(forward ? cueFor(explore.nodes[id].san) : 'move', settings);
+  };
+  /** A move played on the board after training: it starts a side line if it differs from the game. */
+  const explorePlay = (from: string, to: string, promotion?: string) => {
+    if (!review) return false;
+    const base = explore ?? { ...gameFromMoves(review.positions[0].fen, review.moves.map((m) => m.san), review.positions.map((p) => p.fen), moves), current: ply };
+    const result = play(base, from, to, promotion);
+    if (!result) return false;
+    setExplore(result.game);
+    if (result.game.current <= total) setPly(result.game.current);
+    feedback(cueFor(result.san), settings);
+    return true;
+  };
+
   const guess = (from: string, to: string, promotion = '') => {
     const uci = from + to + promotion;
     recordToday();
@@ -120,8 +175,9 @@ export default function Session() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (asking || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === 'ArrowLeft') goTo(ply - 1);
-      else if (e.key === 'ArrowRight') goTo(ply + 1);
+      if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+      if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(1);
       else return;
       e.preventDefault();
     };
@@ -129,8 +185,8 @@ export default function Session() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const holdPrev = useHold(() => { if (review && !asking) goTo(ply - 1); });
-  const holdNext = useHold(() => { if (review && !asking) goTo(ply + 1); });
+  const holdPrev = useHold(() => { if (review && !asking) step(-1); });
+  const holdNext = useHold(() => { if (review && !asking) step(1); });
 
   if (!hasGame) {
     return (
@@ -186,13 +242,39 @@ export default function Session() {
     last = [shown.slice(0, 2), shown.slice(2, 4)];
     arrows = [];
   }
+  if (mode === 'review' && explore && exploreNode) {
+    fen = exploreNode.fen;
+    last = exploreNode.id ? [exploreNode.from, exploreNode.to] : [];
+    arrows = [];
+  }
   const orientation = asking ? (mover === 'b' ? 'black' : 'white') : flipped ? 'black' : 'white';
-  const bar = review?.positions[showBest && ply > 0 ? ply - 1 : ply];
+  const reviewBar = review?.positions[showBest && ply > 0 ? ply - 1 : (explore ? mainPly : ply)];
+  const top = engineLines[0];
+  const boardChess = new Chess(fen);
+  const bar = engineOn && mode === 'review'
+    ? boardChess.isCheckmate()
+      ? { share: boardChess.turn() === 'w' ? 0 : 1, label: boardChess.turn() === 'w' ? '0-1' : '1-0' }
+      : top
+        ? { share: whiteShare(top), label: scoreText(top) }
+        : reviewBar
+    : reviewBar;
+  const badge = mode === 'review' && review && onMainLine && !showBest && ply > 0 && !(explore && explore.current !== ply)
+    ? { square: moves[ply - 1].slice(2, 4), grade: review.moves[ply - 1].grade }
+    : undefined;
 
   // ---- The coach box ----
   const solved = Object.values(results).filter(Boolean).length;
   const coach = () => {
     if (!review) return null;
+    if (mode === 'review' && explore && !onMainLine) {
+      return (
+        <>
+          <strong>Exploring a side line</strong>
+          <p>This is not the game. Play moves, turn the engine on, or go back to see the game's own move.</p>
+          <button type="button" className="text-btn" onClick={() => { setExplore(null); setPly(mainPly); }}>Back to the game</button>
+        </>
+      );
+    }
     if (mode === 'review') {
       if (ply === 0) {
         return (
@@ -345,7 +427,8 @@ export default function Session() {
               orientation={orientation}
               arrows={arrows}
               marks={hinting ? { [best!.move.slice(0, 2)]: HINT } : {}}
-              onMove={asking && !now.outcome ? guess : undefined}
+              onMove={asking && !now.outcome ? guess : mode === 'review' && review && !showBest ? explorePlay : undefined}
+              badge={badge}
             />
             {loading && <Reviewing progress={progress} total={total} />}
           </div>
@@ -365,7 +448,40 @@ export default function Session() {
               <span>{white} <b>{review.accuracy.w?.toFixed(1) ?? '–'}</b></span>
               <span>{black} <b>{review.accuracy.b?.toFixed(1) ?? '–'}</b></span>
             </div>
-            <EvalGraph review={review} ply={ply} onSelect={(n) => goTo(n)} />
+            <EvalGraph review={review} ply={explore ? mainPly : ply} onSelect={(n) => (explore ? (setExplore({ ...explore, current: n }), setPly(n)) : goTo(n))} />
+          </div>
+        )}
+        {mode === 'review' && review && (
+          <div className="card engine small-engine">
+            <div className="engine-head">
+              <div>
+                <strong>Engine</strong>
+                <small role="status">{!engineOn ? 'Off' : failed ? 'Could not start' : !analysis ? 'Starting…' : `Depth ${analysis.depth}${analysis.done ? ', done' : '…'}`}</small>
+              </div>
+              <button type="button" role="switch" className="switch-toggle" aria-checked={engineOn} aria-label="Engine on or off" onClick={() => setEngineOn(!engineOn)}>
+                <span />
+              </button>
+            </div>
+            {engineOn && !failed && (
+              <ol className="engine-lines">
+                {Array.from({ length: Math.min(settings.engineLines, boardChess.moves().length) }, (_, i) => {
+                  const line = engineLines[i];
+                  return (
+                    <li key={i}>
+                      {line ? (
+                        <button type="button" title={line.text} onClick={() => explorePlay(line.first.slice(0, 2), line.first.slice(2, 4), line.first[4])}>
+                          <b className={line.score < 0 ? 'brown' : 'white'}>{scoreText(line)}</b>
+                          <span>{line.text}</span>
+                        </button>
+                      ) : (
+                        <span className="waiting">…</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+            <small className="engine-note">Move a piece on the board to try another line. It is added next to the game's moves.</small>
           </div>
         )}
         {mode === 'train' && review && (
@@ -420,6 +536,9 @@ export default function Session() {
         )}
         <section className={`card move-list${mode === 'review' ? ' short' : ''}${tab === 'moves' ? ' on' : ''}`} aria-label="Moves">
           <h1>Moves</h1>
+          {mode === 'review' && explore ? (
+            <MoveList game={explore} onSelect={selectNode} />
+          ) : (
           <div ref={rows}>
             {Array.from({ length: Math.ceil((visible ? cells.length : 0) / 2) }, (_, n) => (
               <div key={n} className="move-row">
@@ -429,10 +548,11 @@ export default function Session() {
               </div>
             ))}
           </div>
+          )}
         </section>
         <div className="pair nav">
-          <button type="button" {...holdPrev} className="btn soft tall hold" aria-label="Previous move" disabled={!review || asking || ply === 0}><Icon name="prev" size={24} /></button>
-          <button type="button" {...holdNext} className="btn soft tall hold" aria-label="Next move" disabled={!review || asking || ply === total}><Icon name="next" size={24} /></button>
+          <button type="button" {...holdPrev} className="btn soft tall hold" aria-label="Previous move" disabled={!review || asking || (explore ? explore.current === 0 : ply === 0)}><Icon name="prev" size={24} /></button>
+          <button type="button" {...holdNext} className="btn soft tall hold" aria-label="Next move" disabled={!review || asking || (explore ? explore.nodes[explore.current].children.length === 0 : ply === total)}><Icon name="next" size={24} /></button>
         </div>
         {mode === 'train' ? (
           <button type="button" className="btn outline" disabled={!review || asking || ply === total} onClick={nextMistake}>
@@ -441,7 +561,7 @@ export default function Session() {
         ) : (
           <div className="pair">
             <button type="button" className="btn soft" onClick={() => setFlipped(!flipped)}>Flip board</button>
-            <button type="button" className="btn soft" onClick={() => { setMode('train'); setPly(0); setReached(0); setResults({}); setAttempt({ at: -1, wrong: 0 }); setShowBest(false); setPreview(null); }}>
+            <button type="button" className="btn soft" onClick={() => { setMode('train'); setExplore(null); setEngineOn(false); setPly(0); setReached(0); setResults({}); setAttempt({ at: -1, wrong: 0 }); setShowBest(false); setPreview(null); }}>
               Train again
             </button>
           </div>

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Logo from './Logo';
 import ProfileMenu from './ProfileMenu';
 import { useAuth } from '../lib/auth';
+import { startUsageTracking } from '../lib/usage';
 
 const PHONE = '(max-width: 900px)';
 function usePhone() {
@@ -25,12 +26,13 @@ export default function Layout() {
   useEffect(() => {
     try { localStorage.setItem('linecheck.menu', collapsed ? 'closed' : 'open'); } catch { /* not saved */ }
   }, [collapsed]);
+  useEffect(startUsageTracking, []);
   const phone = usePhone();
   const [menuOpen, setMenuOpen] = useState(false);
   const [trainOpen, setTrainOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => { setMenuOpen(false); }, [pathname]);
-  const current = pathname === '/' ? 'home' : pathname === '/settings' ? 'settings' : pathname === '/games' ? 'games' : /^\/(training|analysis)/.test(pathname) ? 'training' : '';
+  const current = pathname === '/' ? 'home' : pathname === '/settings' ? 'settings' : pathname === '/games' ? 'games' : pathname === '/report' ? 'report' : /^\/(training|analysis)/.test(pathname) ? 'training' : '';
   return (
     <div className={`shell${collapsed && !phone ? ' collapsed' : ''}`}>
       <header className="mobile-bar">
@@ -57,6 +59,7 @@ export default function Layout() {
               </div>
             )}
             <Link to="/games" className={current === 'games' ? 'active' : ''}>Your Games</Link>
+            <Link to="/report" className={current === 'report' ? 'active' : ''}>Weekly Report</Link>
             <Link to="/settings" className={current === 'settings' ? 'active' : ''}>Settings</Link>
           </nav>
         )}
@@ -76,7 +79,8 @@ export default function Layout() {
         <nav aria-label="Main">
           <Link to="/" className={current === 'home' ? 'active' : ''}>Home</Link>
           <Link to="/games" className={current === 'games' ? 'active' : ''}>Your Games</Link>
-          <Link to="/training" className={current === 'training' ? 'active' : ''}>Engine Training</Link>
+ <Link to="/training" className={current === 'training' ? 'active' : ''}>Engine Training</Link>
+          <Link to="/report" className={current === 'report' ? 'active' : ''}>Weekly Report</Link>
           <Link to="/settings" className={current === 'settings' ? 'active' : ''}>Settings</Link>
         </nav>
         {!user && <Link to="/login" className="signin">Sign in / Login</Link>}

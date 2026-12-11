@@ -8,9 +8,9 @@ import { STRENGTH } from '../lib/engine';
 import { useAuth } from '../lib/auth';
 import { useSettings } from '../lib/settings';
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+function Row({ label, hint, children, stack }: { label: string; hint?: string; children: ReactNode; stack?: boolean }) {
   return (
-    <div className="setting">
+    <div className={`setting${stack ? ' stack' : ''}`}>
       <div>
         <strong>{label}</strong>
         {hint && <small>{hint}</small>}
@@ -20,11 +20,11 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 
-function Choice<T extends string | number>({ label, value, options, onChange }: {
-  label: string; value: T; options: [T, string][]; onChange: (v: T) => void;
+function Choice<T extends string | number>({ label, value, options, onChange, wide }: {
+  label: string; value: T; options: [T, string][]; onChange: (v: T) => void; wide?: boolean;
 }) {
   return (
-    <div className="tabs choice" role="group" aria-label={label}>
+    <div className={`tabs choice${wide ? ' wide' : ''}`} role="group" aria-label={label}>
       {options.map(([v, text]) => (
         <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>{text}</button>
       ))}
@@ -64,11 +64,11 @@ export default function Settings() {
         <Row label="Mode">
           <Choice label="Mode" value={s.theme} onChange={(theme) => update({ theme })} options={[['light', 'Light mode'], ['dark', 'Dark mode'], ['forest', 'Dark Forest']]} />
         </Row>
-        <Row label="Piece style" hint="Classic has the engraved look. Simple is plain and flat.">
-          <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['classic', 'Classic'], ['simple', 'Simple'], ['cburnett', 'Lichess']]} />
+        <Row label="Piece style" hint="Default is the clean, familiar set. Classic has the engraved look. Simple is flat.">
+          <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['cburnett', 'Default'], ['classic', 'Classic'], ['simple', 'Simple']]} />
         </Row>
-        <Row label="Board colours" hint={s.theme === 'forest' ? 'Classic is the black and white board in Dark Forest' : 'Works in every theme'}>
-          <Choice label="Board colours" value={s.board} onChange={(board) => update({ board })} options={[['classic', 'Classic'], ['green', 'Chess.com green'], ['grey', 'Grey and white'], ['mint', 'Light green and white'], ['soft', 'Soft brown (low contrast)'], ['walnut', 'Walnut'], ['honey', 'Honey'], ['mono', 'Black and white']]} />
+        <Row label="Board colours" hint="Works in every theme" stack>
+          <Choice wide label="Board colours" value={s.board} onChange={(board) => update({ board })} options={[['grey', 'Grey and white'], ['green', 'Chess.com green'], ['mint', 'Light green and white'], ['soft', 'Soft brown (low contrast)'], ['classic', 'Classic'], ['walnut', 'Walnut'], ['honey', 'Honey']]} />
         </Row>
         <Row label="Piece colours" hint="Soft is pale and low contrast, easier on the eyes">
           <Choice label="Piece colours" value={s.tone} onChange={(tone) => update({ tone })} options={[['normal', 'Normal'], ['soft', 'Soft (eye friendly)']]} />

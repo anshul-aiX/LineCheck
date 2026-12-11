@@ -6,6 +6,8 @@ import { pieceName } from '../lib/chess';
 import { PieceGlyph } from './Cburnett';
 import { feedback } from '../lib/feedback';
 import { useSettings } from '../lib/settings';
+import GradeBadge from './GradeBadge';
+import type { Grade } from '../lib/review';
 
 const LAST: CSSProperties = { backgroundColor: '#e5b93c' };
 const SELECTED: CSSProperties = { backgroundColor: '#d9a21f' };
@@ -23,10 +25,12 @@ interface Props {
   arrows?: ChessboardOptions['arrows'];
   /** Leave out to make the board view-only. Return false to put the piece back. */
   onMove?: (from: string, to: string, promotion?: string) => boolean;
+  /** A move grade shown on a square, popping in. */
+  badge?: { square: string; grade: Grade };
 }
 
 /** A board that only allows legal moves: dots, check highlight and promotion. */
-export default function MoveBoard({ fen, last = [], orientation, marks = {}, arrows = [], onMove }: Props) {
+export default function MoveBoard({ fen, last = [], orientation, marks = {}, arrows = [], onMove, badge }: Props) {
   const { settings } = useSettings();
   const chess = useMemo(() => new Chess(fen), [fen]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -83,6 +87,7 @@ export default function MoveBoard({ fen, last = [], orientation, marks = {}, arr
   return (
     <div className="board-wrap">
       <PlayBoard
+        overlay={badge && <BoardBadge badge={badge} orientation={orientation} />}
         options={{
           id: 'play',
           position: fen,
@@ -114,6 +119,19 @@ export default function MoveBoard({ fen, last = [], orientation, marks = {}, arr
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function BoardBadge({ badge, orientation }: { badge: { square: string; grade: Grade }; orientation: 'white' | 'black' }) {
+  const file = badge.square.charCodeAt(0) - 97;
+  const rank = Number(badge.square[1]);
+  const white = orientation === 'white';
+  return (
+    <div className="board-badges" aria-hidden="true">
+      <div className="board-badge" key={`${badge.square}${badge.grade}`} style={{ left: `${(white ? file : 7 - file) * 12.5}%`, top: `${(white ? 8 - rank : rank - 1) * 12.5}%` }}>
+        <GradeBadge grade={badge.grade} />
+      </div>
     </div>
   );
 }

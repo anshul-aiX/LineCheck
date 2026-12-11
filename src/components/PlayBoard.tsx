@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Chessboard, type ChessboardOptions } from 'react-chessboard';
 import { GLYPH, PIECE_TYPES } from '../lib/chess';
 import SimplePiece from './PieceSvg';
@@ -39,7 +40,7 @@ const lichess: NonNullable<ChessboardOptions['pieces']> = Object.fromEntries(
   ['w', 'b'].flatMap((color) => PIECE_TYPES.map((type) => [`${color}${type}`, () => <CburnettPiece code={`${color}${type}`} />])),
 );
 
-export default function PlayBoard({ options }: { options: ChessboardOptions }) {
+export default function PlayBoard({ options, overlay }: { options: ChessboardOptions; overlay?: ReactNode }) {
   const { settings } = useSettings();
   return (
     <div className="board-frame">
@@ -64,6 +65,7 @@ export default function PlayBoard({ options }: { options: ChessboardOptions }) {
           ...options,
         }}
       />
+      {overlay}
     </div>
   );
 }
