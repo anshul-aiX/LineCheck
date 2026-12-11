@@ -7,14 +7,17 @@ import GradeBadge from '../components/GradeBadge';
 import PlayerRow from '../components/Players';
 import OpeningName from '../components/OpeningName';
 import Reviewing from '../components/Reviewing';
+import TourTip from '../components/TourTip';
 import { fromFen, startPosition } from '../lib/chess';
 import { loadedLine } from '../lib/games';
 import { toMove } from '../lib/training';
 import { GRADES } from '../lib/review';
 import { useReview } from '../lib/useReview';
+import { useSettings } from '../lib/settings';
 
 export default function Overview() {
   useSeo({ title: 'Game overview | LineCheck.Com', path: '/', noindex: true });
+  const { settings } = useSettings();
   const { record, moves, hasGame, review, progress, loading, error, retry } = useReview();
   const white = record?.white ?? 'Player 1';
   const black = record?.black ?? 'Player 2';
@@ -45,6 +48,9 @@ export default function Overview() {
       </div>
 
       <div className="panel wide">
+        <TourTip step={3} title={review ? 'Your game is checked' : 'Stockfish is checking your game'}>
+          {review ? 'This is your game overview: accuracy and how many Mistakes and Blunders you made. Press Start Training to work through your mistakes.' : 'It runs on your own device and takes about a minute. The result is remembered for next time.'}
+        </TourTip>
         <section className="card overview" aria-busy={loading}>
           <h1>Game Overview</h1>
           {review && <OpeningName fens={review.positions.slice(0, 40).map((p) => p.fen)} />}
@@ -78,7 +84,7 @@ export default function Overview() {
         {!review ? (
           <button type="button" className="btn primary tall" disabled>Start Training</button>
         ) : (
-          <Link to="/training/session" className="btn primary tall">Start Training</Link>
+          <Link to="/training/session" className="btn primary tall">{settings.flow === 'review' ? 'Open Review' : 'Start Training'}</Link>
         )}
       </div>
     </div>

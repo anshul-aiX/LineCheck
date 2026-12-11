@@ -17,6 +17,7 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [engineLove, setEngineLove] = useState(5);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -47,13 +48,17 @@ export default function Login() {
         return;
       }
       if (signup) {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: back() } });
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: back(), data: { engine_love: engineLove } },
+        });
         if (error) return error.message;
         // An address that already has an account comes back without any identities.
         if (data.user && data.user.identities?.length === 0) return 'That email already has an account. Try signing in.';
         return data.session ? undefined : 'Check your email and open the link we sent to finish creating your account.';
       }
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       return error ? (error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message) : undefined;
     });
   };
@@ -100,6 +105,13 @@ export default function Login() {
               <>
                 <label htmlFor="email">Email (Gmail or any other)</label>
                 <input id="email" type="email" required autoComplete="email" placeholder="you@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                {signup && (
+                  <>
+                    <label htmlFor="love">How much do you want to play like an engine? <b>{engineLove}</b> / 10</label>
+                    <input id="love" type="range" min={1} max={10} value={engineLove} onChange={(e) => setEngineLove(Number(e.target.value))} />
+                    <small className="field-note">1 means hardly at all, 10 means as much as you can.</small>
+                  </>
+                )}
               </>
             )}
             <div className="label-row">

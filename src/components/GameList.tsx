@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { openGame, SOURCE_NAME, type GameRecord } from '../lib/games';
+import { createPuzzlesFromGame } from '../lib/puzzles';
 
 export function outcome(g: GameRecord): string {
   if (g.result === '1/2-1/2') return 'Draw';
@@ -19,6 +20,27 @@ export default function GameList({ games, action, onAction, selection }: {
 }) {
   const navigate = useNavigate();
   const [message, setMessage] = useState('');
+  // Making puzzles: which game is being checked, and what finished games produced.
+  const [making, setMaking] = useState<string | null>(null);
+  const [made, setMade] = useState<Record<string, string>>({});
+  const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
+
+  const puzzles = async (g: GameRecord) => {
+    if (making) return;
+    const controller = new AbortController();
+    abort.current = controller;
+    setMaking(g.id);
+    setMessage('');
+    try {
+      const { made: count, total } = await createPuzzlesFromGame(g, () => {}, controller.signal);
+      setMade((m) => ({ ...m, [g.id]: total === 0 ? 'No mistakes' : count === 0 ? 'Already added' : `${count} added` }));
+    } catch (e) {
+      if (!controller.signal.aborted) setMessage((e as Error).message || 'Could not make puzzles from this game.');
+    } finally {
+      setMaking(null);
+    }
+  };
 
   const analyze = (g: GameRecord) => {
     try {
@@ -54,6 +76,9 @@ export default function GameList({ games, action, onAction, selection }: {
               </div>
               <span className={`result ${result.toLowerCase()}`}>{result}</span>
               <button type="button" className="btn primary" onClick={() => analyze(g)}>Analyze</button>
+              <button type="button" className="btn soft" disabled={!!making} title="Turn your mistakes in this game into puzzles" onClick={() => puzzles(g)}>
+                {making === g.id ? 'Checking…' : made[g.id] ?? 'Create puzzles'}
+              </button>
               <button type="button" className="btn soft" disabled={second.disabled} onClick={() => onAction(g)}>{second.label}</button>
             </li>
           );

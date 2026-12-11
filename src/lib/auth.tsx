@@ -3,6 +3,8 @@ import type { User } from '@supabase/supabase-js';
 import { savedGames, setSavedGames, type GameRecord } from './games';
 import { useSettings, type Settings } from './settings';
 import { setTrainingDays, trainingDays } from './streak';
+import { addPuzzles, loadPuzzles, type Puzzle } from './puzzles';
+import { mergeUsage, usageByDay } from './usage';
 import { supabase } from './supabase';
 
 interface Value {
@@ -51,9 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const push = async (who: User) => {
     setSync('saving');
-    const { error } = await supabase
-      .from('user_data')
-      .upsert({ user_id: who.id, ...read(), updated_at: new Date().toISOString() });
+    const base = { user_id: who.id, ...read(), updated_at: new Date().toISOString() };
+    let { error } = await supabase.from('user_data').upsert({ ...base, puzzles: loadPuzzles(), usage: usageByDay() });
+    // The puzzles and usage columns come from accounts.sql. Until it is run, save everything else.
+    if (error && /puzzles|usage/.test(error.message)) ({ error } = await supabase.from('user_data').upsert(base));
     setSync(error ? `Could not save to your account: ${error.message}` : 'saved');
   };
 
@@ -75,6 +78,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const days = trainingDays();
         (Array.isArray(data.training_days) ? data.training_days : []).forEach((d: unknown) => typeof d === 'string' && days.add(d));
         setTrainingDays(days);
+        if (Array.isArray(data.puzzles)) addPuzzles(data.puzzles as Puzzle[]);
+        if (data.usage && typeof data.usage === 'object') mergeUsage(data.usage as Record<string, number>);
         if (data.settings && Object.keys(data.settings).length) update(data.settings as Partial<Settings>);
       }
       ready.current = true;

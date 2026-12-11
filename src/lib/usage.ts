@@ -12,6 +12,19 @@ export function usageByDay(): Record<string, number> {
   }
 }
 
+/** Adds days from the account, keeping the larger time for a day both have. */
+export function mergeUsage(remote: Record<string, number>) {
+  const all = usageByDay();
+  for (const [day, seconds] of Object.entries(remote)) {
+    if (typeof seconds === 'number') all[day] = Math.max(all[day] ?? 0, seconds);
+  }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(all));
+  } catch {
+    // Storage blocked.
+  }
+}
+
 const TICK = 5;
 const IDLE_AFTER = 60_000;
 

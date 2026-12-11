@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 export interface Settings {
   theme: 'light' | 'dark' | 'forest';
-  pieces: 'classic' | 'simple' | 'cburnett';
+  pieces: 'simple' | 'cburnett';
   board: 'classic' | 'walnut' | 'honey' | 'green' | 'grey' | 'mint' | 'soft';
   tone: 'normal' | 'soft';
   coordinates: boolean;
@@ -14,11 +14,13 @@ export interface Settings {
   strength: 'fast' | 'normal' | 'deep';
   chesscom: string;
   lichess: string;
+  /** What opening a game does: train then review, train only, or review only. */
+  flow: 'both' | 'train' | 'review';
 }
 
 const DEFAULTS: Settings = {
   theme: 'forest', pieces: 'cburnett', board: 'grey', tone: 'normal', coordinates: true, sounds: true, soundStyle: 'natural', haptics: true,
-  engineLines: 3, strength: 'normal', chesscom: '', lichess: '',
+  engineLines: 3, strength: 'normal', chesscom: '', lichess: '', flow: 'both',
 };
 const KEY = 'linecheck.settings';
 
@@ -27,6 +29,8 @@ function load(): Settings {
     const saved = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
     // The black and white board was removed.
     if ((saved.board as string) === 'mono') saved.board = 'grey';
+    // The engraved Classic piece set was removed.
+    if ((saved.pieces as string) === 'classic') saved.pieces = 'cburnett';
     return saved;
   } catch {
     return DEFAULTS;

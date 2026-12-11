@@ -6,6 +6,7 @@ import Board from '../components/Board';
 import { startPosition } from '../lib/chess';
 import { STRENGTH } from '../lib/engine';
 import { useAuth } from '../lib/auth';
+import { useProfile } from '../lib/profile';
 import { useSettings } from '../lib/settings';
 
 function Row({ label, hint, children, stack }: { label: string; hint?: string; children: ReactNode; stack?: boolean }) {
@@ -40,6 +41,26 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
   );
 }
 
+/** The one question asked when an account is made. */
+function ProfileSection() {
+  const { profile, save, missing } = useProfile();
+  const [value, setValue] = useState<number | null>(null);
+  const [note, setNote] = useState('');
+  if (!profile) return <p className="hint">Loading…</p>;
+  const shown = value ?? profile.engine_love ?? 5;
+  return (
+    <>
+      {missing && <p className="hint">This is not set up on the server yet, so saving may fail.</p>}
+      <Row label={`How much do you want to play like an engine? ${shown} / 10`} hint={note || '1 is hardly at all, 10 is as much as you can'}>
+        <input aria-label="Play like an engine, 1 to 10" type="range" min={1} max={10} value={shown} onChange={(e) => { setValue(Number(e.target.value)); setNote(''); }} />
+      </Row>
+      <Row label="" hint="">
+        <button type="button" className="btn primary" disabled={value === null} onClick={async () => { const problem = await save({ engine_love: shown }); setNote(problem ?? 'Saved.'); if (!problem) setValue(null); }}>Save</button>
+      </Row>
+    </>
+  );
+}
+
 export default function Settings() {
   useSeo({ title: 'Settings | LineCheck.Com', path: '/', noindex: true });
   const { settings: s, update, reset } = useSettings();
@@ -64,8 +85,11 @@ export default function Settings() {
         <Row label="Mode">
           <Choice label="Mode" value={s.theme} onChange={(theme) => update({ theme })} options={[['light', 'Light mode'], ['dark', 'Dark mode'], ['forest', 'Dark Forest']]} />
         </Row>
-        <Row label="Piece style" hint="Default is the clean, familiar set. Classic has the engraved look. Simple is flat.">
-          <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['cburnett', 'Default'], ['classic', 'Classic'], ['simple', 'Simple']]} />
+        <Row label="Piece style" hint="Default is the clean, familiar set. Simple is flat.">
+          <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['cburnett', 'Default'], ['simple', 'Simple']]} />
+        </Row>
+        <Row label="When you open a game" hint="Engine Training asks you for the best moves. Review only skips the questions.">
+          <Choice label="When you open a game" value={s.flow} onChange={(flow) => update({ flow })} options={[['both', 'Training and review'], ['train', 'Engine Training only'], ['review', 'Review only']]} />
         </Row>
         <Row label="Board colours" hint="Works in every theme" stack>
           <Choice wide label="Board colours" value={s.board} onChange={(board) => update({ board })} options={[['grey', 'Grey and white'], ['green', 'Chess.com green'], ['mint', 'Light green and white'], ['soft', 'Soft brown (low contrast)'], ['classic', 'Classic'], ['walnut', 'Walnut'], ['honey', 'Honey']]} />
@@ -118,6 +142,7 @@ export default function Settings() {
 
       <section className="card">
         <h2>Account</h2>
+        {user && <ProfileSection />}
         {user ? (
           <Row label={user.email ?? 'Signed in'} hint={sync === 'saving' ? 'Saving to your account…' : sync === 'saved' ? 'Saved to your account' : sync}>
             <button type="button" className="btn soft" onClick={signOut}>Sign out</button>

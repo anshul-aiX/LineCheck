@@ -9,12 +9,14 @@ import GradeBadge from '../components/GradeBadge';
 import Icon from '../components/Icon';
 import MoveBoard from '../components/MoveBoard';
 import MoveList from '../components/MoveList';
+import TourTip from '../components/TourTip';
 import PlayerRow from '../components/Players';
 import Reviewing from '../components/Reviewing';
 import Tries from '../components/Tries';
 import { scoreText, useEngine, whiteShare } from '../lib/engine';
 import { cueFor, feedback } from '../lib/feedback';
 import { useSettings } from '../lib/settings';
+import { addPuzzles, puzzleAt } from '../lib/puzzles';
 import { recordToday } from '../lib/streak';
 import { chessAt, gameFromMoves, play, type Game } from '../lib/tree';
 import { answers, describeLine, isLost, questions, sanOf, toMove, TRIES, variation, whyBad, whyBest, type Side } from '../lib/training';
@@ -121,14 +123,23 @@ export default function Session() {
     goTo(ply + 1);
   };
 
+  // "Review only": skip the questions and open the review straight away.
+  const opened = useRef('');
+  useEffect(() => {
+    if (!review || settings.flow !== 'review' || opened.current === record?.id) return;
+    opened.current = record?.id ?? '';
+    setMode('review');
+    setPly(0);
+  }, [review, settings.flow, record?.id]);
+
   // Reaching the end of the game completes the training.
   useEffect(() => {
-    if (!review || mode !== 'train' || ply !== total || total === 0) return;
+    if (!review || mode !== 'train' || ply !== total || total === 0 || settings.flow === 'train') return;
     const timer = window.setTimeout(() => {
       setMode('review');
     }, 700);
     return () => window.clearTimeout(timer);
-  }, [review, mode, ply]);
+  }, [review, mode, ply, settings.flow]);
 
   /** One move back or forward, along the game or the side line being explored. */
   const step = (dir: 1 | -1) => {
@@ -162,12 +173,14 @@ export default function Session() {
     recordToday();
     if (answers(position!.lines, played).includes(uci)) {
       setAttempt({ ...now, outcome: 'solved', guess: uci });
+      addPuzzles([puzzleAt(review!, ply, record, moves, 'solved')]);
       feedback(cueFor(sanOf(position!.fen, uci)), settings);
       return true;
     }
     const wrong = now.wrong + 1;
     // The sixth miss is the one allowed after the hint.
     setAttempt(wrong > TRIES ? { ...now, wrong, outcome: 'failed' } : { ...now, wrong });
+    if (wrong > TRIES) addPuzzles([puzzleAt(review!, ply, record, moves, 'failed')]);
     feedback('illegal', settings);
     return false;
   };
@@ -279,9 +292,9 @@ export default function Session() {
       if (ply === 0) {
         return (
           <>
-            <strong>Training complete</strong>
+            <strong>{settings.flow === 'review' ? 'Game review' : 'Training complete'}</strong>
             <p>
-              {list.length ? `You solved ${solved} of ${list.length}. ` : 'There was nothing to fix. '}
+              {settings.flow === 'review' ? `${list.length ? `${list.length} move${list.length === 1 ? '' : 's'} to learn from. ` : 'No big mistakes. '}` : list.length ? `You solved ${solved} of ${list.length}. ` : 'There was nothing to fix. '}
               Step through the game to see every move graded.
             </p>
           </>
@@ -317,6 +330,16 @@ export default function Session() {
       );
     }
 
+    if (mode === 'train' && settings.flow === 'train' && ply === total && total > 0) {
+      return (
+        <>
+          <strong>Training complete</strong>
+          <p>{list.length ? `You solved ${solved} of ${list.length}.` : 'There was nothing to fix.'}</p>
+          <button type="button" className="btn primary" onClick={() => { setPly(0); setReached(0); setResults({}); setAttempt({ at: -1, wrong: 0 }); setPreview(null); }}>Train again</button>
+          <Link to="/games" className="text-btn">Back to your games</Link>
+        </>
+      );
+    }
     if (asking) {
       if (now.outcome === 'solved') {
         return (
@@ -415,6 +438,19 @@ export default function Session() {
 
   return (
     <div className={`workspace session${mode === 'review' ? ' open-page' : ''}`}>
+      {mode === 'review' ? (
+        <TourTip step={5} last title="Training done. Now look around">
+          Step through the game with the arrow buttons. Turn on the Engine switch, or move a piece to try your own idea. Your mistakes are saved as Puzzles, and Weekly Report is in the menu.
+        </TourTip>
+      ) : asking && now.outcome ? (
+        <TourTip step={4} title="Read why, then continue">The engine&apos;s best moves are on the right. Press Continue to carry on with the game.</TourTip>
+      ) : asking && now.wrong > 0 ? (
+        <TourTip step={4} title="Not quite, try again">You have five tries. Stuck? Press the hint to see which piece to move.</TourTip>
+      ) : asking ? (
+        <TourTip step={4} title="Your turn: find the better move">This is a position where you went wrong in your game. Drag a piece to the move you think the engine prefers.</TourTip>
+      ) : (
+        <TourTip step={4} title="Playing through your game">Press the next arrow. LineCheck stops at your mistakes and asks you for a better move.</TourTip>
+      )}
       <div className="board-col">
         <div className="coach" role="region" aria-label="Coach">{coach()}</div>
         <PlayerRow name={orientation === 'white' ? black : white} />
@@ -561,9 +597,9 @@ export default function Session() {
         ) : (
           <div className="pair">
             <button type="button" className="btn soft" onClick={() => setFlipped(!flipped)}>Flip board</button>
-            <button type="button" className="btn soft" onClick={() => { setMode('train'); setExplore(null); setEngineOn(false); setPly(0); setReached(0); setResults({}); setAttempt({ at: -1, wrong: 0 }); setShowBest(false); setPreview(null); }}>
+            {settings.flow !== 'review' && <button type="button" className="btn soft" onClick={() => { setMode('train'); setExplore(null); setEngineOn(false); setPly(0); setReached(0); setResults({}); setAttempt({ at: -1, wrong: 0 }); setShowBest(false); setPreview(null); }}>
               Train again
-            </button>
+            </button>}
           </div>
         )}
       </div>

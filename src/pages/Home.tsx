@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import Board from '../components/Board';
 import ProfileMenu from '../components/ProfileMenu';
 import Streak from '../components/Streak';
+import QuickDemo from '../components/QuickDemo';
 import { Link, useNavigate } from 'react-router-dom';
 import { openGame, recordFromPgn } from '../lib/games';
 import { useSettings } from '../lib/settings';
@@ -58,7 +59,7 @@ export default function Home() {
     }
   };
 
-  useSeo({ title: 'LineCheck.Com: Chess Training for 1600-2400 Rated Players', description: 'Chess training for players rated about 1600 to 2400 on Chess.com or the Lichess equivalent. Free Stockfish game review, then find the better move yourself with five tries, hints and explanations.', path: '/' });
+  useSeo({ title: 'Free Chess Review, Engine Training & Puzzles | LineCheck', description: 'Free chess game review with Stockfish. Train on your own mistakes, solve puzzles made from your games and track progress. Works with Chess.com and Lichess.', path: '/' });
 
   return (
     <div className="home">
@@ -88,6 +89,7 @@ export default function Home() {
             </form>
             <div role="status" className="status">{message}</div>
           </div>
+          <QuickDemo />
         </section>
 
         <Streak />

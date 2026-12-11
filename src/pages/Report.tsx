@@ -9,7 +9,11 @@ import { usageByDay } from '../lib/usage';
 
 const DAY = 86_400_000;
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const duration = (s: number) => (s < 60 ? `${Math.round(s)}s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`);
+const duration = (s: number) => {
+  const minutes = Math.round(s / 60);
+  if (minutes < 1) return s > 0 ? 'under 1 min' : '0 min';
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+};
 const percent = (n: number, of: number) => (of ? Math.round((n / of) * 100) : 0);
 const MAX_REVIEW = 8;
 
@@ -18,6 +22,7 @@ interface Loaded { site: Site; user: string; games: Played[] }
 export default function Report() {
   useSeo({ title: 'Weekly Report | LineCheck.Com', path: '/report', noindex: true });
   const { settings } = useSettings();
+  const [site, setSite] = useState<Site>('chesscom');
   const [names, setNames] = useState<Record<Site, string>>({ chesscom: settings.chesscom, lichess: settings.lichess });
   const [loaded, setLoaded] = useState<Loaded[]>([]);
   const [loading, setLoading] = useState(false);
@@ -46,8 +51,8 @@ export default function Report() {
     setLoading(true);
     setLoaded([]);
     try {
-      const sites = (['chesscom', 'lichess'] as Site[]).filter((s) => names[s].trim());
-      if (!sites.length) throw new Error('Enter a Chess.com or Lichess username first.');
+      const sites = [site];
+      if (!names[site].trim()) throw new Error('Enter your username first.');
       const from = Date.now() - 7 * DAY;
       const out: Loaded[] = [];
       for (const site of sites) {
@@ -90,7 +95,8 @@ export default function Report() {
     return [...map].sort((a, b) => b[1].n - a[1].n).slice(0, 6);
   }, [loaded]);
 
-  const rating = loaded.map(({ site, games: g }) => {
+  // Chess.com ratings are not shown.
+  const rating = loaded.filter((l) => l.site === 'lichess').map(({ site, games: g }) => {
     const withElo = g.filter((x) => x.yourElo);
     if (withElo.length < 2) return null;
     // Games come newest first.
@@ -153,16 +159,16 @@ export default function Report() {
     }
   }
 
-  const hasName = names.chesscom.trim() || names.lichess.trim();
+  const hasName = names[site].trim();
 
   return (
-    <div className="report">
+    <div className="weekly">
       <h1>Weekly Report</h1>
       <p className="hint">Your last 7 days: time on the site, your games and the mistakes that keep coming back.</p>
 
       <section className="card">
         <h2>Time on LineCheck</h2>
-        <div className="report-total"><b>{duration(total)}</b> <span>this week · {week.filter((d) => d.trained).length} training day{week.filter((d) => d.trained).length === 1 ? '' : 's'}</span></div>
+        <div className="weekly-total"><b>{duration(total)}</b> <span>this week · {week.filter((d) => d.trained).length} training day{week.filter((d) => d.trained).length === 1 ? '' : 's'}</span></div>
         <div className="week-bars" role="img" aria-label="Time on the site each day">
           {week.map((d) => (
             <div key={d.key} className={d.trained ? 'trained' : ''}>
@@ -176,9 +182,15 @@ export default function Report() {
 
       <section className="card">
         <h2>Your games this week</h2>
-        <div className="report-names">
-          <label>Chess.com<input value={names.chesscom} onChange={(e) => setNames({ ...names, chesscom: e.target.value })} placeholder="username" /></label>
-          <label>Lichess<input value={names.lichess} onChange={(e) => setNames({ ...names, lichess: e.target.value })} placeholder="username" /></label>
+        <div className="tabs" role="group" aria-label="Chess site">
+          {(['chesscom', 'lichess'] as Site[]).map((s) => (
+            <button key={s} type="button" aria-pressed={site === s} onClick={() => { setSite(s); setLoaded([]); setError(''); }}>
+              {s === 'chesscom' ? 'Chess.com' : 'Lichess'}
+            </button>
+          ))}
+        </div>
+        <div className="weekly-names">
+          <input aria-label="Username" value={names[site]} onChange={(e) => setNames({ ...names, [site]: e.target.value })} placeholder="Username" />
         </div>
         <button type="button" className="btn gold" disabled={loading || !hasName} onClick={load}>{loading ? 'Loading…' : loaded.length ? 'Refresh' : 'Load my week'}</button>
         {error && <div className="status" role="alert">{error}</div>}
@@ -186,13 +198,13 @@ export default function Report() {
         {loaded.length > 0 && games.length === 0 && <p className="hint">No standard games found in the last 7 days.</p>}
         {games.length > 0 && (
           <>
-            <div className="report-total"><b>{games.length}</b> <span>games · {wins} won · {draws} drawn · {losses} lost</span></div>
+            <div className="weekly-total"><b>{games.length}</b> <span>games · {wins} won · {draws} drawn · {losses} lost</span></div>
             <div className="wdl" role="img" aria-label="Wins, draws and losses">
               <i className="w" style={{ flex: wins }} /><i className="d" style={{ flex: draws }} /><i className="l" style={{ flex: losses }} />
             </div>
             <p className="hint">
               Score as White {byColor('w').n ? `${byColor('w').score}%` : '–'} ({byColor('w').n} game{byColor('w').n === 1 ? '' : 's'}), as Black {byColor('b').n ? `${byColor('b').score}%` : '–'} ({byColor('b').n} game{byColor('b').n === 1 ? '' : 's'}).
-              {rating.map((r) => ` ${r.site === 'chesscom' ? 'Chess.com' : 'Lichess'} rating ${r.from} → ${r.to} (${r.to - r.from >= 0 ? '+' : ''}${r.to - r.from}).`).join('')}
+              {rating.map((r) => ` Lichess rating ${r.from} → ${r.to} (${r.to - r.from >= 0 ? '+' : ''}${r.to - r.from}).`).join('')}
             </p>
             <h3>Openings you played</h3>
             <table className="report-table">
@@ -216,7 +228,7 @@ export default function Report() {
           </button>
           {reviewed.length > 0 && (
             <>
-              <div className="report-total"><b>{mistakes.accuracy !== null ? mistakes.accuracy.toFixed(1) : '–'}</b> <span>average accuracy over {reviewed.length} games</span></div>
+              <div className="weekly-total"><b>{mistakes.accuracy !== null ? mistakes.accuracy.toFixed(1) : '–'}</b> <span>average accuracy over {reviewed.length} games</span></div>
               <table className="report-table">
                 <thead><tr><th>Phase</th><th>Your moves</th><th>Slips</th><th>Blunders</th></tr></thead>
                 <tbody>

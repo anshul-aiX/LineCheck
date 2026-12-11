@@ -9,6 +9,7 @@ import Saved from './pages/Saved';
 import Analysis from './pages/Analysis';
 import Overview from './pages/Overview';
 import Session from './pages/Session';
+import Puzzles from './pages/Puzzles';
 import Report from './pages/Report';
 import Settings from './pages/Settings';
 import CookieBanner from './components/CookieBanner';
@@ -48,6 +49,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/analysis" element={<Analysis />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/report" element={<Report />} />
+            <Route path="/puzzles" element={<Puzzles />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="/contact" element={<Contact />} />

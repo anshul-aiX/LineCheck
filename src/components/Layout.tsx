@@ -32,7 +32,7 @@ export default function Layout() {
   const [trainOpen, setTrainOpen] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => { setMenuOpen(false); }, [pathname]);
-  const current = pathname === '/' ? 'home' : pathname === '/settings' ? 'settings' : pathname === '/games' ? 'games' : pathname === '/report' ? 'report' : /^\/(training|analysis)/.test(pathname) ? 'training' : '';
+  const current = pathname === '/' ? 'home' : pathname === '/settings' ? 'settings' : pathname === '/games' ? 'games' : pathname === '/report' ? 'report' : pathname === '/puzzles' ? 'puzzles' : /^\/(training|analysis)/.test(pathname) ? 'training' : '';
   return (
     <div className={`shell${collapsed && !phone ? ' collapsed' : ''}`}>
       <header className="mobile-bar">
@@ -59,7 +59,8 @@ export default function Layout() {
               </div>
             )}
             <Link to="/games" className={current === 'games' ? 'active' : ''}>Your Games</Link>
-            <Link to="/report" className={current === 'report' ? 'active' : ''}>Weekly Report</Link>
+            <Link to="/puzzles" className={current === 'puzzles' ? 'active' : ''}>Puzzles</Link>
+          <Link to="/report" className={current === 'report' ? 'active' : ''}>Weekly Report</Link>
             <Link to="/settings" className={current === 'settings' ? 'active' : ''}>Settings</Link>
           </nav>
         )}
@@ -80,6 +81,7 @@ export default function Layout() {
           <Link to="/" className={current === 'home' ? 'active' : ''}>Home</Link>
           <Link to="/games" className={current === 'games' ? 'active' : ''}>Your Games</Link>
  <Link to="/training" className={current === 'training' ? 'active' : ''}>Engine Training</Link>
+          <Link to="/puzzles" className={current === 'puzzles' ? 'active' : ''}>Puzzles</Link>
           <Link to="/report" className={current === 'report' ? 'active' : ''}>Weekly Report</Link>
           <Link to="/settings" className={current === 'settings' ? 'active' : ''}>Settings</Link>
         </nav>

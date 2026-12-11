@@ -176,6 +176,47 @@ const TRAINING = [
 
 const MORE_GUIDES = [
   {
+    slug: 'how-to-use-linecheck',
+    title: 'How to use LineCheck: the best way, step by step',
+    summary: 'A complete walkthrough: import a game, train on your mistakes, review it, explore other moves, build puzzles and read your weekly report.',
+    body: [
+      ['The idea in one minute', [
+        'LineCheck turns your own games into training. Stockfish finds the moments where you went wrong, then it asks you to find the better move yourself, with five tries and hints. Everything runs on your own device and is free to try.',
+        'The routine that works best is short and regular: one game, ten to fifteen minutes, most days of the week.',
+      ]],
+      ['Step 1: get a game in', [
+        'On the home page choose Chess.com or Lichess, type your username and open your games, or press Latest game to load your newest one straight away. You can also paste a PGN. Your usernames can be saved in Settings so they fill in for you.',
+        'Pick a game you lost or one you remember feeling unsure in. Those teach the most.',
+      ]],
+      ['Step 2: let Stockfish check the game', [
+        'The first review of a game takes about a minute at Normal strength. You can change the strength in Settings: Fast is quicker, Deep is more careful. The result is remembered, so opening the same game again is instant.',
+      ]],
+      ['Step 3: Engine Training', [
+        'LineCheck stops at the moves where you slipped and shows the position before your mistake. Drag a piece to the move you think is best. You get five tries, and any of the engine\'s top moves counts. If you are stuck, use the hint to see which piece to move. After the question, the engine\'s best moves appear next to the board so you can read why they work.',
+        'You can choose to train as White, as Black or both. Skip to the next mistake if you want to move faster.',
+      ]],
+      ['Step 4: the review', [
+        'When the training is done you see the whole game with every move graded: Brilliant, Great, Best, Good, Book, Inaccuracy, Mistake, Blunder or Miss. Use the arrow buttons, or hold one down to move quickly. The graph shows where the evaluation swung.',
+        'Turn on the small Engine switch to see the top lines for any position. Move a piece on the board to try your own idea. It is added as a side line next to the game moves, and you can return to the game at any time.',
+        'If you only want one of the two modes, Settings lets you pick Engine Training only, Review only or both.',
+      ]],
+      ['Step 5: puzzles from your own mistakes', [
+        'Every training question is saved as a puzzle. On Your Games you can also press Create puzzles beside any game to make puzzles without training on it first. The Puzzles page gives you a fresh set each day, and puzzles you miss come back sooner than ones you solve.',
+      ]],
+      ['Step 6: the weekly report', [
+        'Once a week open Weekly Report. It shows how long you spent on the site, how your last seven days of games went, which openings you played and how you scored with them. One button asks Stockfish to check your recent games and shows where your slips cluster: opening, middlegame or endgame.',
+      ]],
+      ['A good weekly routine', [
+        'Play your games as usual. After each one, load it and do the Engine Training. Do the daily puzzles when you have five spare minutes. On the weekend, read the Weekly Report and pick one thing to work on: for example, the opening that cost you most or the endgame mistakes.',
+        'Aim for steady progress rather than long sessions. Fifteen minutes with your own mistakes beats an hour of random puzzles.',
+      ]],
+      ['Tips for getting more from it', [
+        'Before you look at the hint, spend a minute really calculating. The effort is the point. When you get a position wrong, read the explanation and say out loud what you missed.',
+        'Use the board colour and piece style that are easiest on your eyes in Settings, and sign in so your games, puzzles and settings are kept on every device.',
+      ]],
+    ],
+  },
+  {
     slug: 'how-to-stop-blundering-in-chess',
     title: 'How to stop blundering in chess',
     summary: 'A short checklist and a training habit that cut the blunders that decide club games.',
@@ -234,7 +275,7 @@ export const CONTENT_PAGES = [...TRAINING_PAGES, ...GUIDE_PAGES];
 
 // Pages without long text: only their search-result text is defined here.
 export const STATIC_PAGES = [
-  { path: '/', title: 'LineCheck.Com: Chess Training for 1600-2400 Rated Players', description: 'Chess training for players rated about 1600 to 2400 on Chess.com or the Lichess equivalent. Free Stockfish game review, then find the better move yourself with five tries, hints and explanations.', h1: 'Chess training that starts with your own mistakes', intro: 'Built for players rated about 1600 to 2400 on Chess.com or the equivalent on Lichess. Load a game from Chess.com, Lichess or a PGN. Stockfish finds your mistakes, then you try to find the better move yourself.' },
+  { path: '/', title: 'Free Chess Review, Engine Training & Puzzles | LineCheck', description: 'Free chess game review with Stockfish. Train on your own mistakes, solve puzzles made from your games and track progress. Works with Chess.com and Lichess.', h1: 'Chess training that starts with your own mistakes', intro: 'Built for players rated about 1600 to 2400 on Chess.com or the equivalent on Lichess. Load a game from Chess.com, Lichess or a PGN. Stockfish finds your mistakes, then you try to find the better move yourself.' },
   { path: '/guides', title: 'Chess Guides: Review, Blunders, Training | LineCheck.Com', description: 'Guides on reviewing chess games, stopping blunders, calculation and training for club and advanced players.', h1: 'Guides' },
   { path: '/privacy', title: 'Privacy Policy | LineCheck.Com', description: 'How LineCheck.Com handles your data, cookies and accounts.', h1: 'Privacy Policy' },
   { path: '/terms', title: 'Terms of Use | LineCheck.Com', description: 'The terms for using LineCheck.Com.', h1: 'Terms of Use' },
