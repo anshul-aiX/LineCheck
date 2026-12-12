@@ -780,3 +780,5 @@ button, .btn, a, .tabs button, .move, .guide-card, .game-list li, .dropdown a, .
   .session:not(.open-page) { grid-template-columns: max(300px, min(800px, calc(100dvh - 130px), calc(100vw - 275px - 48px - 28px - 360px))) minmax(340px, 360px); }
   .shell.collapsed .session:not(.open-page) { grid-template-columns: max(300px, min(800px, calc(100dvh - 130px), calc(100vw - 80px - 48px - 28px - 360px))) minmax(340px, 360px); }
 }
+/* phones: the explanation box keeps one size and scrolls, so the board and arrows never move */
+@media (max-width: 900px) { .session .coach { height: 152px; min-height: 152px; max-height: 152px; overflow-y: auto; flex: none; box-sizing: border-box; } }

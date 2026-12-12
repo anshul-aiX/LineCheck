@@ -63,7 +63,7 @@ export function speak(text: string, choice: VoiceChoice) {
   } else {
     utterance.lang = 'en-US';
   }
-  utterance.rate = 1;
+  utterance.rate = 1.3;
   utterance.pitch = choice === 'a' ? 1.02 : 0.95;
   window.speechSynthesis.speak(utterance);
 }

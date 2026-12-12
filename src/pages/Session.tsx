@@ -394,7 +394,7 @@ export default function Session() {
         return (
           <>
             <strong className="good-text">Correct! {sanOf(position!.fen, now.guess!)}</strong>
-            <p>{now.guess === best!.move ? 'That is the engine’s first choice.' : `One of the engine’s top moves. Its first choice was ${sanOf(position!.fen, best!.move)}.`} The engine moves are on the right.</p>
+            <p>{now.guess === best!.move ? 'That is the engine’s first choice.' : `One of the engine’s top moves. Its first choice was ${sanOf(position!.fen, best!.move)}.`}</p>
             <button type="button" className="btn primary" onClick={carryOn}>Continue</button>
           </>
         );
@@ -403,7 +403,7 @@ export default function Session() {
         return (
           <>
             <strong>The best move was {sanOf(position!.fen, best!.move)}</strong>
-            <p>{whyBad(review, ply)} The engine moves are on the right.</p>
+            <p>{whyBad(review, ply)}</p>
             <button type="button" className="btn primary" onClick={carryOn}>Continue</button>
           </>
         );
@@ -493,7 +493,7 @@ export default function Session() {
           Step through the game with the arrow buttons. Turn on the Engine switch, or move a piece to try your own idea. Your mistakes are saved as Puzzles, and Weekly Report is in the menu.
         </TourTip>
       ) : asking && now.outcome ? (
-        <TourTip step={4} title="Read why, then continue">The engine&apos;s best moves are on the right. Press Continue to carry on with the game.</TourTip>
+        <TourTip step={4} title="Read why, then continue">Press Continue to carry on with the game.</TourTip>
       ) : asking && now.wrong > 0 ? (
         <TourTip step={4} title="Not quite, try again">You have five tries. Stuck? Press the hint to see which piece to move.</TourTip>
       ) : asking ? (

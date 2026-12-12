@@ -41,10 +41,10 @@ export interface Review {
 }
 
 // Search per position. Lighter than live analysis because every move is checked.
-const EFFORT: Record<Settings['strength'], { depth: number; ms: number }> = {
-  fast: { depth: 10, ms: 700 },
-  normal: { depth: 13, ms: 2000 },
-  deep: { depth: 16, ms: 5000 },
+export const EFFORT: Record<Settings['strength'], { depth: number; ms: number }> = {
+  fast: { depth: 12, ms: 1000 },
+  normal: { depth: 16, ms: 3000 },
+  deep: { depth: 20, ms: 7000 },
 };
 
 /** Chance of winning (0–100) for a centipawn score; the curve Lichess publishes. */

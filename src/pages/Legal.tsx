@@ -35,7 +35,6 @@ const TERMS: Section[] = [
   ['Using the site', ['By using LineCheck.Com you agree to these terms. If you do not agree, please do not use the site.']],
   ['What we offer', [
     'LineCheck.Com is a chess review and training tool. Some features are still being built and may change or be removed.',
-    'Engine analysis and explanations are study aids and can be wrong.',
   ]],
   ['Acceptable use', [
     'Do not break the law, attack or overload the service, copy it in bulk with automated tools or try to access other people’s data.',

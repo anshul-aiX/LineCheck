@@ -3,9 +3,9 @@ import { Chess } from 'chess.js';
 import type { Settings } from './settings';
 
 export const STRENGTH: Record<Settings['strength'], { depth: number; seconds: number }> = {
-  fast: { depth: 12, seconds: 3 },
-  normal: { depth: 17, seconds: 10 },
-  deep: { depth: 22, seconds: 30 },
+  fast: { depth: 14, seconds: 3 },
+  normal: { depth: 18, seconds: 10 },
+  deep: { depth: 24, seconds: 30 },
 };
 
 export interface Line {

@@ -244,7 +244,7 @@ const TRAINING = [
       ],
       [
         "How accurate is it?",
-        "It uses Stockfish, one of the strongest engines. Move grades are estimates from the engine’s evaluation, so treat them as a guide."
+        "It uses Stockfish, one of the strongest chess engines in the world, running in your browser."
       ],
       [
         "Can I analyse a game from Chess.com or Lichess?",

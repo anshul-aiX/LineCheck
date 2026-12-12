@@ -19,7 +19,7 @@ import { positionProblem } from '../lib/validate';
 
 const PALETTE: Piece[] = (['w', 'b'] as Color[]).flatMap((c) => PIECE_TYPES.map((t): Piece => `${c}${t}`));
 const ENGINE_KEY = 'linecheck.engine';
-const STRENGTH_NAME = { fast: 'Fast', normal: 'Normal', deep: 'Deep' };
+const STRENGTH_NAME = { fast: 'Fast', normal: 'Normal', deep: 'Chess.com / Lichess level' };
 
 function engineWasOn() {
   try {

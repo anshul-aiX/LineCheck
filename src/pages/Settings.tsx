@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import Board from '../components/Board';
 import { startPosition } from '../lib/chess';
 import { STRENGTH } from '../lib/engine';
+import { EFFORT } from '../lib/review';
+const REVIEW_DEPTH = { fast: EFFORT.fast.depth, normal: EFFORT.normal.depth, deep: EFFORT.deep.depth };
 import { useAuth } from '../lib/auth';
 import { useProfile } from '../lib/profile';
 import { speak, voiceName, voiceSupported } from '../lib/voice';
@@ -128,8 +130,8 @@ export default function Settings() {
         <Row label="Engine lines">
           <Choice label="Engine lines" value={s.engineLines} onChange={(engineLines) => update({ engineLines })} options={[[1, '1'], [2, '2'], [3, '3']]} />
         </Row>
-        <Row label="Analysis strength" hint={`Depth ${STRENGTH[s.strength].depth}, up to ${STRENGTH[s.strength].seconds} seconds per position`}>
-          <Choice label="Analysis strength" value={s.strength} onChange={(strength) => update({ strength })} options={[['fast', 'Fast'], ['normal', 'Normal'], ['deep', 'Deep']]} />
+        <Row label="Analysis depth" hint={`Depth ${STRENGTH[s.strength].depth} when exploring, up to ${STRENGTH[s.strength].seconds} seconds per position. Game reviews use depth ${REVIEW_DEPTH[s.strength]}. Higher is stronger but slower.`}>
+          <Choice label="Analysis strength" value={s.strength} onChange={(strength) => update({ strength })} options={[['fast', 'Fast'], ['normal', 'Normal (default)'], ['deep', 'Chess.com / Lichess level']]} />
         </Row>
       </section>
 

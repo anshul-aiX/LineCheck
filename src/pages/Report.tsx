@@ -147,6 +147,11 @@ export default function Report() {
     return { phases, kinds, accuracy, worstOpening: [...byOpening].sort((a, b) => b[1] - a[1])[0] };
   }, [reviews, loaded]);
 
+  const brilliantGames = games
+    .map((g) => ({ g, n: (reviews[g.id]?.moves ?? []).filter((m) => m.grade === 'Brilliant').length }))
+    .filter((x) => x.n > 0);
+  const brilliantTotal = brilliantGames.reduce((a, x) => a + x.n, 0);
+
   const insights: string[] = [];
   if (reviewed.length) {
     const rate = (p: Phase) => (mistakes.phases[p].moves ? mistakes.phases[p].bad / mistakes.phases[p].moves : 0);
@@ -237,6 +242,17 @@ export default function Report() {
                   ))}
                 </tbody>
               </table>
+              <div className="weekly-total"><b>{brilliantTotal}</b> <span>brilliant move{brilliantTotal === 1 ? '' : 's'} played</span></div>
+              {brilliantGames.length > 0 && (
+                <table className="report-table">
+                  <thead><tr><th>Game</th><th>Date</th><th>Brilliant</th></tr></thead>
+                  <tbody>
+                    {brilliantGames.map(({ g, n }) => (
+                      <tr key={g.id}><td>vs {g.opponent} · {g.opening}</td><td>{g.date}</td><td>{n}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
               <ul className="insights">{insights.map((t) => <li key={t}>{t}</li>)}</ul>
               <Link className="btn outline" to="/games">Train on these games</Link>
             </>
