@@ -4,6 +4,15 @@ import Logo from './Logo';
 import ProfileMenu from './ProfileMenu';
 import { useAuth } from '../lib/auth';
 import { startUsageTracking } from '../lib/usage';
+import { useConsent } from '../lib/consent';
+import { startAnalytics } from '../lib/analytics';
+
+const GearIcon = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="3.2" />
+    <path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5h0a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" />
+  </svg>
+);
 
 const PHONE = '(max-width: 900px)';
 function usePhone() {
@@ -27,6 +36,8 @@ export default function Layout() {
     try { localStorage.setItem('linecheck.menu', collapsed ? 'closed' : 'open'); } catch { /* not saved */ }
   }, [collapsed]);
   useEffect(startUsageTracking, []);
+  const consent = useConsent();
+  useEffect(() => { if (consent === 'all') startAnalytics(); }, [consent]);
   const phone = usePhone();
   const [menuOpen, setMenuOpen] = useState(false);
   const [trainOpen, setTrainOpen] = useState(false);
@@ -39,6 +50,7 @@ export default function Layout() {
         <Logo />
         <div className="mobile-actions">
           <ProfileMenu />
+          <Link to="/settings" className={`gear${current === 'settings' ? ' active' : ''}`} aria-label="Settings" title="Settings"><GearIcon /></Link>
           <button type="button" className="mobile-burger" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">{menuOpen ? <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /> : <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />}</svg>
           </button>
@@ -60,8 +72,6 @@ export default function Layout() {
             )}
             <Link to="/games" className={current === 'games' ? 'active' : ''}>Your Games</Link>
             <Link to="/puzzles" className={current === 'puzzles' ? 'active' : ''}>Puzzles</Link>
-          <Link to="/report" className={current === 'report' ? 'active' : ''}>Weekly Report</Link>
-            <Link to="/settings" className={current === 'settings' ? 'active' : ''}>Settings</Link>
           </nav>
         )}
       </header>
@@ -82,10 +92,11 @@ export default function Layout() {
           <Link to="/games" className={current === 'games' ? 'active' : ''}>Your Games</Link>
  <Link to="/training" className={current === 'training' ? 'active' : ''}>Engine Training</Link>
           <Link to="/puzzles" className={current === 'puzzles' ? 'active' : ''}>Puzzles</Link>
-          <Link to="/report" className={current === 'report' ? 'active' : ''}>Weekly Report</Link>
-          <Link to="/settings" className={current === 'settings' ? 'active' : ''}>Settings</Link>
         </nav>
-        {!user && <Link to="/login" className="signin">Sign in / Login</Link>}
+        <div className="sidebar-foot">
+          {!user && <Link to="/login" className="signin">Sign in / Login</Link>}
+          <Link to="/settings" className={`gear${current === 'settings' ? ' active' : ''}`} aria-label="Settings" title="Settings"><GearIcon /></Link>
+        </div>
       </aside>
       <main className="content">
         <Outlet />

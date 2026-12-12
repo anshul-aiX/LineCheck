@@ -9,7 +9,7 @@ import MoveBoard from '../components/MoveBoard';
 import MoveList from '../components/MoveList';
 import PlayBoard from '../components/PlayBoard';
 import { fromFen, PIECE_TYPES, pieceName, startPosition, toFen, type Color, type Piece, type Position } from '../lib/chess';
-import { scoreText, STRENGTH, useEngine, whiteShare, type Request } from '../lib/engine';
+import { scoreText, useEngine, whiteShare, type Request } from '../lib/engine';
 import { clearCurrent, currentGame, loadTree, saveGame, savedGames, saveTree } from '../lib/games';
 import { cueFor, feedback } from '../lib/feedback';
 import { useSettings } from '../lib/settings';
@@ -19,7 +19,6 @@ import { positionProblem } from '../lib/validate';
 
 const PALETTE: Piece[] = (['w', 'b'] as Color[]).flatMap((c) => PIECE_TYPES.map((t): Piece => `${c}${t}`));
 const ENGINE_KEY = 'linecheck.engine';
-const STRENGTH_NAME = { fast: 'Fast', normal: 'Normal', deep: 'Chess.com / Lichess level' };
 
 function engineWasOn() {
   try {
@@ -333,9 +332,6 @@ export default function Analysis() {
                       );
                     })}
                   </ol>
-                  <small className="engine-note">
-                    Stockfish · {STRENGTH_NAME[settings.strength]} (depth {STRENGTH[settings.strength].depth}) · <Link to="/settings">Change</Link>
-                  </small>
                 </>
               )}
             </div>

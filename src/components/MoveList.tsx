@@ -1,8 +1,10 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Game } from '../lib/tree';
 import { formatClock } from '../lib/clocks';
+import GradeBadge from './GradeBadge';
+import type { Grade } from '../lib/review';
 
-export default function MoveList({ game, onSelect }: { game: Game; onSelect: (id: number) => void }) {
+export default function MoveList({ game, onSelect, grades }: { game: Game; onSelect: (id: number) => void; grades?: Record<number, Grade> }) {
   const box = useRef<HTMLDivElement>(null);
   const { nodes, current } = game;
 
@@ -30,6 +32,7 @@ export default function MoveList({ game, onSelect }: { game: Game; onSelect: (id
     <button key={id} type="button" className="move" aria-current={current === id} onClick={() => onSelect(id)}>
       {label}
       {label === nodes[id].san && nodes[id].clock !== undefined && <span className="clk" title="Time left on the clock">{formatClock(nodes[id].clock!)}</span>}
+      {grades?.[id] && <GradeBadge grade={grades[id]} small />}
     </button>
   );
 

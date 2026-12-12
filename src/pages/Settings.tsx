@@ -86,7 +86,7 @@ export default function Settings() {
       <section className="card">
         <h2>Appearance</h2>
         <Row label="Mode">
-          <Choice label="Mode" value={s.theme} onChange={(theme) => update({ theme })} options={[['light', 'Light mode'], ['dark', 'Dark mode'], ['forest', 'Dark Forest']]} />
+          <Choice label="Mode" value={s.theme} onChange={(theme) => update({ theme })} options={[['slate', 'Slate (default)'], ['forest', 'Dark Forest'], ['dark', 'Dark mode'], ['light', 'Light mode']]} />
         </Row>
         <Row label="Piece style" hint="Default is the clean, familiar set. Simple is flat.">
           <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['cburnett', 'Default'], ['simple', 'Simple']]} />

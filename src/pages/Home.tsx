@@ -5,6 +5,8 @@ import ProfileMenu from '../components/ProfileMenu';
 import Streak from '../components/Streak';
 import QuickDemo from '../components/QuickDemo';
 import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../lib/auth';
+import { trainingDays } from '../lib/streak';
 import { openGame, recordFromPgn } from '../lib/games';
 import { useSettings } from '../lib/settings';
 import { positionAt, SAN } from '../lib/operaGame';
@@ -40,6 +42,9 @@ const toReview = () => document.getElementById('review')?.scrollIntoView({ behav
 
 export default function Home() {
   const { settings } = useSettings();
+  const { user } = useAuth();
+  // The streak appears after signing in or finishing a first training.
+  const showStreak = !!user || trainingDays().size > 0;
   const [source, setSource] = useState<Source>('chesscom');
   const [query, setQuery] = useState(settings.chesscom);
   const [message, setMessage] = useState('');
@@ -68,7 +73,7 @@ export default function Home() {
       <div className="home-body">
         <section id="review" className="hero">
           <h1>Check every line. Find the move you missed.</h1>
-          <p>Chess training for players rated about 1600 to 2400 on Chess.com (or the equivalent on Lichess). Free game review, then train by finding the better move yourself. Load your Chess.com, Lichess or PGN games and see every move graded.</p>
+          <p>Free game review with Stockfish, then train by finding the better move yourself. Works with Chess.com, Lichess and PGN.</p>
           <div className="review-box">
             <div className="tabs" role="group" aria-label="Game source">
               {(Object.keys(SOURCES) as Source[]).map((key) => (
@@ -92,7 +97,7 @@ export default function Home() {
           <QuickDemo />
         </section>
 
-        <Streak />
+        {showStreak && <Streak />}
 
         <section className="report">
           <figure>

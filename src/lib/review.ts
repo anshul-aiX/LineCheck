@@ -148,6 +148,13 @@ function describe(chess: Chess, scores: Score[]): PositionInfo {
   };
 }
 
+/** How many engines to run at once: about half the processor cores, fewer on a phone. */
+function workerCount(): number {
+  const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 2 : 2;
+  const phone = typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  return Math.max(1, Math.min(phone ? 2 : 4, Math.floor(cores / 2)));
+}
+
 export async function reviewGame(
   rootFen: string,
   uciMoves: string[],
@@ -159,38 +166,60 @@ export async function reviewGame(
   const moves = uciMoves.map((u) => chess.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }));
   const total = moves.length;
   const { depth, ms } = EFFORT[strength];
-  const engine = await startEngine(signal);
 
-  // The three best moves for every position of the game.
-  const scores: Score[][] = [];
-  const positions: PositionInfo[] = [];
+  // Every position is searched on its own, so several engines work on different positions at once.
+  const fens: string[] = [rootFen];
+  const over: { mate: boolean; over: boolean }[] = [];
   const replay = new Chess(rootFen);
+  over.push({ mate: replay.isCheckmate(), over: replay.isGameOver() });
+  moves.forEach((m) => {
+    replay.move(m.san);
+    fens.push(replay.fen());
+    over.push({ mate: replay.isCheckmate(), over: replay.isGameOver() });
+  });
+  const crew = Math.max(1, Math.min(workerCount(), total + 1));
+  const engines: Awaited<ReturnType<typeof startEngine>>[] = [];
+  const scores: Score[][] = new Array(total + 1);
+  let next = 0;
+  let finished = 0;
   try {
-    for (let i = 0; i <= total; i++) {
-      if (i > 0) replay.move(moves[i - 1].san);
-      if (replay.isGameOver()) {
-        scores.push([{ value: replay.isCheckmate() ? -1 : 0, mate: replay.isCheckmate(), move: '', pv: [] }]);
-      } else {
-        const found: Score[] = [];
-        const history = uciMoves.slice(0, i).join(' ');
-        await engine.ask(
-          [`position fen ${rootFen}${history ? ` moves ${history}` : ''}`, `go depth ${depth} movetime ${ms}`],
-          'bestmove',
-          (line) => {
-            const m = !/bound/.test(line) && line.match(/multipv (\d+) score (cp|mate) (-?\d+) .* pv (.+)$/);
-            if (!m) return;
-            const pv = m[4].split(' ');
-            found[Number(m[1]) - 1] = { value: Number(m[3]), mate: m[2] === 'mate', move: pv[0], pv };
-          },
-        );
-        if (!found[0]) throw new Error('The engine gave no answer.');
-        scores.push(found);
-      }
-      positions.push(describe(replay, scores[i]));
-      onProgress(Math.min(i, total), total);
-    }
+    for (let k = 0; k < crew; k++) engines.push(await startEngine(signal));
+    await Promise.all(
+      engines.map(async (engine) => {
+        for (;;) {
+          const i = next++;
+          if (i > total) return;
+          if (over[i].over) {
+            scores[i] = [{ value: over[i].mate ? -1 : 0, mate: over[i].mate, move: '', pv: [] }];
+          } else {
+            const found: Score[] = [];
+            const history = uciMoves.slice(0, i).join(' ');
+            await engine.ask(
+              [`position fen ${rootFen}${history ? ` moves ${history}` : ''}`, `go depth ${depth} movetime ${ms}`],
+              'bestmove',
+              (line) => {
+                const m = !/bound/.test(line) && line.match(/multipv (\d+) score (cp|mate) (-?\d+) .* pv (.+)$/);
+                if (!m) return;
+                const pv = m[4].split(' ');
+                found[Number(m[1]) - 1] = { value: Number(m[3]), mate: m[2] === 'mate', move: pv[0], pv };
+              },
+            );
+            if (!found[0]) throw new Error('The engine gave no answer.');
+            scores[i] = found;
+          }
+          finished++;
+          onProgress(Math.min(finished, total), total);
+        }
+      }),
+    );
   } finally {
-    engine.quit();
+    engines.forEach((e) => e.quit());
+  }
+  const positions: PositionInfo[] = [];
+  const again = new Chess(rootFen);
+  for (let i = 0; i <= total; i++) {
+    if (i > 0) again.move(moves[i - 1].san);
+    positions.push(describe(again, scores[i]));
   }
 
   const counts = Object.fromEntries(GRADES.map((g) => [g, { w: 0, b: 0 }])) as Review['counts'];

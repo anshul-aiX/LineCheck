@@ -17,7 +17,7 @@ const PRIVACY: Section[] = [
   ]],
   ['Cookies and advertising', [
     'We use essential browser storage to keep you signed in and to remember your settings and your cookie choice. This storage is needed for the site to work.',
-    'We plan to show advertising from Google AdSense to support the site. Advertising and analytics cookies are used only if you choose Accept all in the cookie banner, and you can change your choice at any time from Cookie choices in the footer. Google and its partners may use cookies to show and measure ads. You can learn how Google uses data at policies.google.com/technologies/partner-sites.',
+    'We plan to show advertising from Google AdSense to support the site. Analytics (Microsoft Clarity and Google Tag Manager with Google Analytics) and advertising cookies are used only if you choose Accept all in the cookie banner, and you can change your choice at any time from Cookie choices in the footer. Google and its partners may use cookies to show and measure ads. You can learn how Google uses data at policies.google.com/technologies/partner-sites.',
   ]],
   ['How long we keep data', [
     'Account data is kept until you delete it or ask us to remove it. You can delete saved games at any time from inside the site.',

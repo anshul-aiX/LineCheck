@@ -1,3 +1,4 @@
+import { markUsed } from './used';
 import { clocksFromPgn } from './clocks';
 import { notifyChange } from './sync';
 import { Chess } from 'chess.js';
@@ -103,6 +104,7 @@ export const saveTree = (game: Game) => put(session, TREE, game);
 
 /** Puts a game on the Analysis Board and in the training pages. */
 export function openGame(record: GameRecord) {
+  markUsed();
   saveTree(treeFromPgn(record.pgn));
   put(session, CURRENT, record);
 }

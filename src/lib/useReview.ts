@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadedLine } from './games';
 import { reviewGame, type Review } from './review';
 import { useSettings } from './settings';
+import { getCachedReview, putCachedReview } from './reviewCache';
 
 // Finished reviews, so moving between pages does not run the engine again.
 const done = new Map<string, Review>();
@@ -24,10 +25,20 @@ export function useReview() {
     const abort = new AbortController();
     setError('');
     setProgress(0);
-    reviewGame(rootFen, moves, settings.strength, (n) => setProgress(n), abort.signal)
-      .then((result) => {
-        done.set(key, result);
-        setReview(result);
+    // A review done before on this device opens straight away.
+    getCachedReview(key)
+      .then((cached) => {
+        if (abort.signal.aborted) return undefined;
+        if (cached) {
+          done.set(key, cached);
+          setReview(cached);
+          return undefined;
+        }
+        return reviewGame(rootFen, moves, settings.strength, (n) => setProgress(n), abort.signal).then((result) => {
+          done.set(key, result);
+          setReview(result);
+          putCachedReview(key, result);
+        });
       })
       .catch((e: Error) => {
         if (!abort.signal.aborted) setError(e.message);

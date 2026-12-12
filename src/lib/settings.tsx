@@ -2,7 +2,7 @@ import { chessSounds } from './chessSounds';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 export interface Settings {
-  theme: 'light' | 'dark' | 'forest';
+  theme: 'light' | 'dark' | 'forest' | 'slate';
   pieces: 'simple' | 'cburnett';
   board: 'classic' | 'walnut' | 'honey' | 'green' | 'grey' | 'mint' | 'soft';
   tone: 'normal' | 'soft';
@@ -21,7 +21,7 @@ export interface Settings {
 }
 
 const DEFAULTS: Settings = {
-  theme: 'forest', pieces: 'cburnett', board: 'grey', tone: 'normal', coordinates: true, sounds: true, soundStyle: 'natural', haptics: true,
+  theme: 'slate', pieces: 'cburnett', board: 'grey', tone: 'normal', coordinates: true, sounds: true, soundStyle: 'natural', haptics: true,
   engineLines: 3, strength: 'normal', chesscom: '', lichess: '', flow: 'both', voice: 'a',
 };
 const KEY = 'linecheck.settings';
@@ -53,7 +53,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     chessSounds.enabled = settings.sounds;
-    document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.dataset.theme = settings.theme === 'slate' ? 'forest' : settings.theme;
+    document.documentElement.dataset.palette = settings.theme === 'slate' ? 'slate' : '';
     document.documentElement.dataset.board = settings.board;
     document.documentElement.dataset.tone = settings.tone;
     try {

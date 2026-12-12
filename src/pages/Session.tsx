@@ -23,6 +23,7 @@ import { baseSeconds, clockAt, clocksFromPgn, formatClock } from '../lib/clocks'
 import { speak, stopSpeaking } from '../lib/voice';
 import { answers, describeLine, isLost, questions, sanOf, toMove, TRIES, variation, whyBad, whyBest, type Side } from '../lib/training';
 import { useReview } from '../lib/useReview';
+import { reviewGame, type Grade } from '../lib/review';
 
 const HINT = { backgroundColor: '#7fb069' };
 const BEST_ARROW = 'rgba(63,122,50,.8)';
@@ -211,12 +212,30 @@ export default function Session() {
   const spokenKey = `${record?.id}|${mode}|${sideLine ? 'side' : ply}|${asking}|${now.outcome ?? ''}`;
   useEffect(() => {
     if (settings.voice === 'off' || !review) return stopSpeaking();
+    // Side lines are only shown as text, never read aloud.
+    if (sideLine) return stopSpeaking();
     const speakable = mode === 'review' || (asking && (!!now.outcome || now.wrong === 0));
     if (!speakable || !coachRef.current) return;
     const text = [...coachRef.current.querySelectorAll('strong, p:not(.coach-note)')].map((e) => (e as HTMLElement).dataset.say ?? e.textContent ?? '').join('. ');
     speak(text, settings.voice);
   }, [spokenKey, settings.voice, !!review]);
   useEffect(() => stopSpeaking, []);
+
+  // Grades for moves played in side lines: each new side-line move is checked by the engine a moment after it is played.
+  const [sideGrades, setSideGrades] = useState<Record<number, Grade>>({});
+  useEffect(() => { if (!explore) setSideGrades({}); }, [!explore]);
+  useEffect(() => {
+    if (!explore || !review || explore.current <= total || sideGrades[explore.current] !== undefined) return;
+    const chain: number[] = [];
+    let n = explore.current;
+    while (n > total) { chain.unshift(n); n = explore.nodes[n].parent; }
+    const ucis = chain.map((id) => explore.nodes[id].from + explore.nodes[id].to + (explore.nodes[id].san.match(/=([QRBN])/)?.[1].toLowerCase() ?? ''));
+    const controller = new AbortController();
+    reviewGame(explore.nodes[n].fen, ucis, 'fast', () => {}, controller.signal)
+      .then((result) => setSideGrades((old) => ({ ...old, ...Object.fromEntries(chain.map((id, k) => [id, result.moves[k].grade])) })))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [explore?.current, !!review]);
 
   // Celebrations: a solved question in training, a brilliant or great move in the review.
   const [cheer, setCheer] = useState<Cheer | null>(null);
@@ -316,9 +335,13 @@ export default function Session() {
         ? { share: whiteShare(top), label: scoreText(top) }
         : reviewBar
     : reviewBar;
-  const badge = mode === 'review' && review && onMainLine && !showBest && ply > 0 && !(explore && explore.current !== ply)
-    ? { square: moves[ply - 1].slice(2, 4), grade: review.moves[ply - 1].grade }
+  const sideBadge = mode === 'review' && explore && exploreNode && !onMainLine && sideGrades[explore.current] !== undefined
+    ? { square: exploreNode.to, grade: sideGrades[explore.current] }
     : undefined;
+  const mainGrades: Record<number, Grade> = review ? Object.fromEntries(review.moves.map((m, i) => [i + 1, m.grade])) : {};
+  const badge = sideBadge ?? (mode === 'review' && review && onMainLine && !showBest && ply > 0 && !(explore && explore.current !== ply)
+    ? { square: moves[ply - 1].slice(2, 4), grade: review.moves[ply - 1].grade }
+    : undefined);
 
   // ---- The coach box ----
   const solved = Object.values(results).filter(Boolean).length;
@@ -486,6 +509,40 @@ export default function Session() {
 
   const nextMistake = () => goTo(list.find((i) => i > ply && results[i] === undefined) ?? total, false);
 
+  const coachBox = <div className="coach" role="region" aria-label="Coach" ref={coachRef}>{coach()}</div>;
+  const engineCard = review && (
+    <div className="card engine small-engine">
+      <div className="engine-head">
+        <div>
+          <strong>Engine</strong>
+          <small role="status">{!engineOn ? 'Off' : failed ? 'Could not start' : !analysis ? 'Starting…' : `Depth ${analysis.depth}${analysis.done ? ', done' : '…'}`}</small>
+        </div>
+        <button type="button" role="switch" className="switch-toggle" aria-checked={engineOn} aria-label="Engine on or off" onClick={() => setEngineOn(!engineOn)}>
+          <span />
+        </button>
+      </div>
+      {engineOn && !failed && (
+        <ol className="engine-lines">
+          {Array.from({ length: Math.min(2, boardChess.moves().length) }, (_, i) => {
+            const line = engineLines[i];
+            return (
+              <li key={i}>
+                {line ? (
+                  <button type="button" title={line.text} onClick={() => explorePlay(line.first.slice(0, 2), line.first.slice(2, 4), line.first[4])}>
+                    <b className={line.score < 0 ? 'brown' : 'white'}>{scoreText(line)}</b>
+                    <span>{line.text}</span>
+                  </button>
+                ) : (
+                  <span className="waiting">…</span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
+  );
+
   return (
     <div className={`workspace session${mode === 'review' ? ' open-page' : ''}`}>
       {mode === 'review' ? (
@@ -502,7 +559,7 @@ export default function Session() {
         <TourTip step={4} title="Playing through your game">Press the next arrow. LineCheck stops at your mistakes and asks you for a better move.</TourTip>
       )}
       <div className="board-col">
-        <div className="coach" role="region" aria-label="Coach" ref={coachRef}>{coach()}</div>
+        {mode === 'review' ? engineCard : coachBox}
         <div className="board-stack">
         {clockRow(orientation === 'white' ? 'b' : 'w')}
         <div className="with-eval">
@@ -531,6 +588,7 @@ export default function Session() {
             {error} <button type="button" className="text-btn" onClick={retry}>Try again</button>
           </div>
         )}
+        {mode === 'review' && coachBox}
         {mode === 'review' && review && (
           <div className="card summary">
             <div>
@@ -538,39 +596,6 @@ export default function Session() {
               <span>{black} <b>{review.accuracy.b?.toFixed(1) ?? '–'}</b></span>
             </div>
             <EvalGraph review={review} ply={explore ? mainPly : ply} onSelect={(n) => (explore ? (setExplore({ ...explore, current: n }), setPly(n)) : goTo(n))} />
-          </div>
-        )}
-        {mode === 'review' && review && (
-          <div className="card engine small-engine">
-            <div className="engine-head">
-              <div>
-                <strong>Engine</strong>
-                <small role="status">{!engineOn ? 'Off' : failed ? 'Could not start' : !analysis ? 'Starting…' : `Depth ${analysis.depth}${analysis.done ? ', done' : '…'}`}</small>
-              </div>
-              <button type="button" role="switch" className="switch-toggle" aria-checked={engineOn} aria-label="Engine on or off" onClick={() => setEngineOn(!engineOn)}>
-                <span />
-              </button>
-            </div>
-            {engineOn && !failed && (
-              <ol className="engine-lines">
-                {Array.from({ length: Math.min(settings.engineLines, boardChess.moves().length) }, (_, i) => {
-                  const line = engineLines[i];
-                  return (
-                    <li key={i}>
-                      {line ? (
-                        <button type="button" title={line.text} onClick={() => explorePlay(line.first.slice(0, 2), line.first.slice(2, 4), line.first[4])}>
-                          <b className={line.score < 0 ? 'brown' : 'white'}>{scoreText(line)}</b>
-                          <span>{line.text}</span>
-                        </button>
-                      ) : (
-                        <span className="waiting">…</span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-            <small className="engine-note">Move a piece on the board to try another line. It is added next to the game's moves.</small>
           </div>
         )}
         {mode === 'train' && review && (
@@ -626,7 +651,7 @@ export default function Session() {
         <section className={`card move-list${mode === 'review' ? ' short' : ''}${tab === 'moves' ? ' on' : ''}`} aria-label="Moves">
           <h1>Moves</h1>
           {mode === 'review' && explore ? (
-            <MoveList game={explore} onSelect={selectNode} />
+            <MoveList game={explore} onSelect={selectNode} grades={{ ...mainGrades, ...sideGrades }} />
           ) : (
           <div ref={rows}>
             {Array.from({ length: Math.ceil((visible ? cells.length : 0) / 2) }, (_, n) => (

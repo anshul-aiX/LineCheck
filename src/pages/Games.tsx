@@ -134,7 +134,10 @@ export default function Games() {
 
   return (
     <div className="games-page">
-      <h1>Your Games</h1>
+      <div className="games-head">
+        <h1>Your Games</h1>
+        <Link to="/report" className="btn soft">Weekly Report</Link>
+      </div>
 
       <div className="card search">
         <div className="tabs" role="group" aria-label="Chess site">

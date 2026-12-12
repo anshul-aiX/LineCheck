@@ -15,7 +15,8 @@ const english = () => {
   if (!supported()) return [];
   const all = window.speechSynthesis.getVoices();
   if (all.length) cached = all;
-  return cached.filter((v) => /^en(-|_|$)/i.test(v.lang));
+  // Australian voices are left out: they sound out of place for most players.
+  return cached.filter((v) => /^en(-|_|$)/i.test(v.lang) && !/^en[-_]AU/i.test(v.lang) && !/Australia/i.test(v.name));
 };
 
 if (supported()) window.speechSynthesis.addEventListener?.('voiceschanged', () => english());
