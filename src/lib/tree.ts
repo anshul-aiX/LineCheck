@@ -9,6 +9,8 @@ export interface MoveNode {
   san: string;
   from: string;
   to: string;
+  /** Seconds left on the mover's clock after this move, when the PGN has it. */
+  clock?: number;
 }
 export interface Game {
   nodes: MoveNode[];

@@ -16,11 +16,13 @@ export interface Settings {
   lichess: string;
   /** What opening a game does: train then review, train only, or review only. */
   flow: 'both' | 'train' | 'review';
+  /** Spoken coaching: off, or one of two voices. */
+  voice: 'off' | 'a' | 'b';
 }
 
 const DEFAULTS: Settings = {
   theme: 'forest', pieces: 'cburnett', board: 'grey', tone: 'normal', coordinates: true, sounds: true, soundStyle: 'natural', haptics: true,
-  engineLines: 3, strength: 'normal', chesscom: '', lichess: '', flow: 'both',
+  engineLines: 3, strength: 'normal', chesscom: '', lichess: '', flow: 'both', voice: 'a',
 };
 const KEY = 'linecheck.settings';
 

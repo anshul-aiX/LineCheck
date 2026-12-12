@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Game } from '../lib/tree';
+import { formatClock } from '../lib/clocks';
 
 export default function MoveList({ game, onSelect }: { game: Game; onSelect: (id: number) => void }) {
   const box = useRef<HTMLDivElement>(null);
@@ -28,6 +29,7 @@ export default function MoveList({ game, onSelect }: { game: Game; onSelect: (id
   const button = (id: number, label = nodes[id].san) => (
     <button key={id} type="button" className="move" aria-current={current === id} onClick={() => onSelect(id)}>
       {label}
+      {label === nodes[id].san && nodes[id].clock !== undefined && <span className="clk" title="Time left on the clock">{formatClock(nodes[id].clock!)}</span>}
     </button>
   );
 

@@ -115,7 +115,7 @@ interface LichessGame {
 const lichessName = (p: LichessPlayer) => p.user?.name ?? (p.aiLevel ? `Stockfish level ${p.aiLevel}` : 'Anonymous');
 
 async function lichess(user: string, range: Range): Promise<Page> {
-  const query = new URLSearchParams({ max: String(SIZE), pgnInJson: 'true' });
+  const query = new URLSearchParams({ max: String(SIZE), pgnInJson: 'true', clocks: 'true' });
   if (range.from) query.set('since', String(range.from));
   if (range.to) query.set('until', String(range.to));
   const response = await request(`https://lichess.org/api/games/user/${encodeURIComponent(user)}?${query}`, 'application/x-ndjson');

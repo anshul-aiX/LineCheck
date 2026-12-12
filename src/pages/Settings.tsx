@@ -7,6 +7,7 @@ import { startPosition } from '../lib/chess';
 import { STRENGTH } from '../lib/engine';
 import { useAuth } from '../lib/auth';
 import { useProfile } from '../lib/profile';
+import { speak, voiceName, voiceSupported } from '../lib/voice';
 import { useSettings } from '../lib/settings';
 
 function Row({ label, hint, children, stack }: { label: string; hint?: string; children: ReactNode; stack?: boolean }) {
@@ -87,6 +88,9 @@ export default function Settings() {
         </Row>
         <Row label="Piece style" hint="Default is the clean, familiar set. Simple is flat.">
           <Choice label="Piece style" value={s.pieces} onChange={(pieces) => update({ pieces })} options={[['cburnett', 'Default'], ['simple', 'Simple']]} />
+        </Row>
+        <Row label="Voice over" hint={voiceSupported() ? (s.voice === 'off' ? 'The coach reads the questions and explanations aloud when this is on' : `Speaking with ${voiceName(s.voice) ?? 'your device voice'}`) : 'Your browser does not support spoken coaching'}>
+          <Choice label="Voice over" value={s.voice} onChange={(voice) => { update({ voice }); if (voice !== 'off') speak('Find a better move for White. Take your time.', voice); }} options={[['off', 'Off'], ['a', 'Voice 1'], ['b', 'Voice 2']]} />
         </Row>
         <Row label="When you open a game" hint="Engine Training asks you for the best moves. Review only skips the questions.">
           <Choice label="When you open a game" value={s.flow} onChange={(flow) => update({ flow })} options={[['both', 'Training and review'], ['train', 'Engine Training only'], ['review', 'Review only']]} />

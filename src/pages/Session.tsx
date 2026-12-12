@@ -19,6 +19,8 @@ import { useSettings } from '../lib/settings';
 import { addPuzzles, puzzleAt } from '../lib/puzzles';
 import { recordToday } from '../lib/streak';
 import { chessAt, gameFromMoves, play, type Game } from '../lib/tree';
+import { clocksFromPgn, formatClock } from '../lib/clocks';
+import { speak, stopSpeaking } from '../lib/voice';
 import { answers, describeLine, isLost, questions, sanOf, toMove, TRIES, variation, whyBad, whyBest, type Side } from '../lib/training';
 import { useReview } from '../lib/useReview';
 
@@ -52,6 +54,7 @@ export default function Session() {
   const [flipped, setFlipped] = useState(record?.you === 'b');
   // After training: try other moves on the board. `explore` is the game with the side lines added.
   const [explore, setExplore] = useState<Game | null>(null);
+  const clocks = useMemo(() => clocksFromPgn(record?.pgn ?? ''), [record?.pgn]);
   const [engineOn, setEngineOn] = useState(false);
 
   const total = moves.length;
@@ -200,6 +203,18 @@ export default function Session() {
 
   const holdPrev = useHold(() => { if (review && !asking) step(-1); });
   const holdNext = useHold(() => { if (review && !asking) step(1); });
+
+  // Spoken coaching: the question and its explanation while training, and every move in the review.
+  const coachRef = useRef<HTMLDivElement>(null);
+  const spokenKey = `${record?.id}|${mode}|${ply}|${explore?.current ?? ''}|${asking}|${now.outcome ?? ''}`;
+  useEffect(() => {
+    if (settings.voice === 'off' || !review) return stopSpeaking();
+    const speakable = mode === 'review' || (asking && (!!now.outcome || now.wrong === 0));
+    if (!speakable || !coachRef.current) return;
+    const text = [...coachRef.current.querySelectorAll('strong, p:not(.coach-note)')].map((e) => e.textContent ?? '').join('. ');
+    speak(text, settings.voice);
+  }, [spokenKey, settings.voice, !!review]);
+  useEffect(() => stopSpeaking, []);
 
   if (!hasGame) {
     return (
@@ -429,6 +444,7 @@ export default function Session() {
     return (
       <button type="button" className={`move${list.includes(i) ? ` quiz ${results[i] === undefined ? '' : results[i] ? 'solved' : 'missed'}` : ''}`} title={list.includes(i) ? 'Training question' : undefined} aria-current={ply === i + 1} disabled={asking} onClick={() => goTo(i + 1)}>
         {review.moves[i].san}
+        {clocks.length === total && <span className="clk" title="Time left on the clock">{formatClock(clocks[i])}</span>}
         {mode === 'review' && <GradeBadge grade={review.moves[i].grade} small />}
       </button>
     );
@@ -452,7 +468,7 @@ export default function Session() {
         <TourTip step={4} title="Playing through your game">Press the next arrow. LineCheck stops at your mistakes and asks you for a better move.</TourTip>
       )}
       <div className="board-col">
-        <div className="coach" role="region" aria-label="Coach">{coach()}</div>
+        <div className="coach" role="region" aria-label="Coach" ref={coachRef}>{coach()}</div>
         <PlayerRow name={orientation === 'white' ? black : white} />
         <div className="with-eval">
           {mode === 'review' && bar ? <EvalBar share={bar.share} label={bar.label} flipped={orientation === 'black'} /> : <div className="evalbar-gap" aria-hidden="true" />}
