@@ -36,7 +36,7 @@ function bodyFor(page) {
 function jsonFor(page) {
   const out = [];
   if (page.path === '/') {
-    out.push(ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: url('/') }));
+    out.push(ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, alternateName: ['LineCheck', 'LineCheck Review', 'LineCheck Review.com', 'linecheckreview.com'], url: url('/') }));
     out.push(ld({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: SITE_NAME, applicationCategory: 'EducationalApplication', operatingSystem: 'Any (web browser)', description: page.description, url: url('/'), offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }));
   } else if (page.body) {
     out.push(ld({ '@context': 'https://schema.org', '@type': 'Article', headline: page.h1, description: page.description, datePublished: DATE, dateModified: DATE, mainEntityOfPage: url(page.path), author: { '@type': 'Organization', name: SITE_NAME }, publisher: { '@type': 'Organization', name: SITE_NAME } }));

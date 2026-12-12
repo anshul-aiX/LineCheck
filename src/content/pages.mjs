@@ -82,6 +82,301 @@ const GUIDES = [
 
 const TRAINING = [
   {
+    "path": "/chess-puzzles",
+    "kind": "training",
+    "title": "Free Chess Puzzles From Your Own Games | LineCheck",
+    "h1": "Chess puzzles made from your own games",
+    "description": "Free chess puzzles built from your own mistakes. Import games from Chess.com or Lichess, and LineCheck turns each blunder into a puzzle that comes back until you have it.",
+    "summary": "How puzzles made from your own mistakes work, and why they train you better than random puzzle sets.",
+    "body": [
+      [
+        "What are puzzles from your own games?",
+        [
+          "Most puzzle sites give you positions from other people’s games. LineCheck builds puzzles from yours. When Stockfish finds a mistake or blunder in a game you played, the position just before it becomes a puzzle: you are to move, and you have to find what you missed.",
+          "Every puzzle is a position you have actually faced, in an opening you actually play, at a moment when you actually went wrong. That is the kind of practice most likely to change what you do in your next game."
+        ]
+      ],
+      [
+        "How to get your puzzles",
+        [
+          "Load a game from Chess.com, Lichess or a PGN and open Engine Training. Each question you answer is saved to Puzzles automatically. You can also open Your Games and press Create puzzles on any game to turn all of its mistakes into puzzles at once.",
+          "Each day the Puzzles page gives you a short set. Puzzles you solve on the first try come back later, and the ones you miss come back sooner, so your weak spots get the most repetition."
+        ]
+      ],
+      [
+        "How solving works",
+        [
+          "Drag or click a piece to move. If it is not one of the engine’s best moves, the piece goes back and you can try again, and after a couple of misses you can ask for a hint that highlights the piece to move. A correct answer is celebrated and the next puzzle starts by itself.",
+          "If you are stuck you can reveal the answer, see the move on the board, and the puzzle returns soon so you meet it again."
+        ]
+      ],
+      [
+        "Why this beats random puzzles",
+        [
+          "Tactics sets are useful for pattern recognition. Puzzles from your own games add something they cannot: they train the exact mistakes you make. A blunder you have made once is likely to be repeated, and solving it as a puzzle several days apart is how it stops repeating.",
+          "The best plan is both: a little general tactics practice, and your own puzzles as the core of your training."
+        ]
+      ]
+    ],
+    "faq": [
+      [
+        "Are the puzzles free?",
+        "Yes. Puzzles, game review and Engine Training are free, and Stockfish runs in your own browser."
+      ],
+      [
+        "Do I need an account?",
+        "No. Puzzles are saved on your device. If you sign in, they sync to your account so they follow you to other devices."
+      ],
+      [
+        "Where do the puzzles come from?",
+        "From mistakes found in the games you import from Chess.com, Lichess or a PGN file."
+      ],
+      [
+        "How many puzzles will I get?",
+        "As many as you have mistakes. Import more games and press Create puzzles to add more."
+      ]
+    ],
+    "related": [
+      "/chess-engine-training",
+      "/chess-training-for-club-players",
+      "/guides/how-to-stop-blundering-in-chess"
+    ]
+  },
+  {
+    "path": "/chess-engine-training",
+    "kind": "training",
+    "title": "Chess Engine Training: Learn From Stockfish | LineCheck",
+    "h1": "Chess engine training",
+    "description": "Free chess engine training with Stockfish. The game stops at your mistakes and asks you to find the better move, then explains the engine’s best ideas.",
+    "summary": "How engine training differs from a normal engine review, and how to use it to improve.",
+    "body": [
+      [
+        "What is engine training?",
+        [
+          "A normal engine review shows you the evaluation and the best move, and it is easy to nod along without learning anything. Engine training turns the same analysis into a test. Stockfish finds your mistakes, then the game stops at each one and asks you to find a better move yourself.",
+          "Trying before you look is what makes it work. Remembering an answer you worked for sticks far better than reading one you were handed."
+        ]
+      ],
+      [
+        "How a training session goes",
+        [
+          "Load a game from Chess.com, Lichess or a PGN. Stockfish reviews it in your browser. Press the arrow to play through, and at each mistake you are asked for a better move. You have five tries, and a hint is available if you are stuck.",
+          "When you find one of the engine’s top moves, or use up your tries, the top moves are explained with the idea behind them, the best reply and where the line leads. You can play moves on the board to test your own ideas."
+        ]
+      ],
+      [
+        "Engine strength and your level",
+        [
+          "Engines play far better than any human, so the best move is not always one a person would find. LineCheck accepts any of the engine’s top three moves, so a good practical choice counts. In Settings you can also choose how closely you want to play like an engine.",
+          "Use the engine after the game, never during it. Training on your own games is for learning, not for finding moves while you play."
+        ]
+      ],
+      [
+        "Training and review together",
+        [
+          "After the questions, a full review shows every move graded from Brilliant to Blunder, with an evaluation graph. In Settings you can choose to open only the training, only the review, or both. Your mistakes are saved as puzzles so you can repeat them later."
+        ]
+      ]
+    ],
+    "faq": [
+      [
+        "Is it really free?",
+        "Yes. There is no charge to use Engine Training, and no account is needed to start."
+      ],
+      [
+        "Which engine does it use?",
+        "Stockfish, running in your browser. Nothing is sent to a server for the analysis."
+      ],
+      [
+        "Does it work with Chess.com and Lichess games?",
+        "Yes, both, and any PGN file."
+      ],
+      [
+        "How long does a session take?",
+        "A game with a few mistakes takes five to fifteen minutes, depending on how long you think."
+      ]
+    ],
+    "related": [
+      "/chess-puzzles",
+      "/chess-game-analysis",
+      "/guides/how-engine-training-works"
+    ]
+  },
+  {
+    "path": "/chess-game-analysis",
+    "kind": "training",
+    "title": "Free Chess Game Analysis With Stockfish | LineCheck",
+    "h1": "Free chess game analysis",
+    "description": "Free chess game analysis with Stockfish: graded moves, evaluation graph, accuracy and opening names for your Chess.com, Lichess or PGN games.",
+    "summary": "What a chess game analysis shows, and how to read it so you learn something from it.",
+    "body": [
+      [
+        "What the analysis shows",
+        [
+          "LineCheck analyses your game with Stockfish and grades every move from Brilliant and Best down to Mistake and Blunder. You also get an accuracy figure for each side, an evaluation graph of the whole game, the opening name, and the engine’s best move at every position.",
+          "Everything runs in your browser. You can step through the game, turn the engine on for any position, and play your own moves to test an idea without changing the game."
+        ]
+      ],
+      [
+        "How to read it",
+        [
+          "Do not read every number. Look at the evaluation graph and find the two to four points where it swings most. Those are the moments that decided the game. For each, ask what you missed: a threat, a capture, a plan or a time problem.",
+          "Note the cause. After ten games the causes that repeat are your real study list."
+        ]
+      ],
+      [
+        "Analysis board",
+        [
+          "The Analysis page lets you set up any position or load a game, then explore lines with the engine, see the top moves and play variations. It is useful for studying openings and endgames as well as your own games."
+        ]
+      ],
+      [
+        "From analysis to improvement",
+        [
+          "Analysis tells you what went wrong. Training is what fixes it. After you have seen where you erred, Engine Training asks you to find the better move yourself, and your mistakes become puzzles that return until you have them."
+        ]
+      ]
+    ],
+    "faq": [
+      [
+        "Is the analysis free?",
+        "Yes, completely, and no signup is needed."
+      ],
+      [
+        "How accurate is it?",
+        "It uses Stockfish, one of the strongest engines. Move grades are estimates from the engine’s evaluation, so treat them as a guide."
+      ],
+      [
+        "Can I analyse a game from Chess.com or Lichess?",
+        "Yes, import by username or paste the PGN."
+      ],
+      [
+        "Can I analyse a position without a game?",
+        "Yes. Use the Analysis Board to set up any position."
+      ]
+    ],
+    "related": [
+      "/free-chess-game-review",
+      "/chess-engine-training",
+      "/guides/what-move-grades-mean"
+    ]
+  },
+  {
+    "path": "/free-chess-game-review",
+    "kind": "training",
+    "title": "Free Chess Game Review for Chess.com & Lichess | LineCheck",
+    "h1": "Free chess game review",
+    "description": "Free chess game review for Chess.com, Lichess and PGN games. Find your mistakes with Stockfish, train on them and track your progress. No signup needed.",
+    "summary": "How to review a chess game for free, and what to do with the result.",
+    "body": [
+      [
+        "Review a game in under a minute",
+        [
+          "Enter your Chess.com or Lichess username, or paste a PGN, and choose a game. Stockfish reviews it in your browser, grades every move and shows where the game turned. There is nothing to install and you do not need an account."
+        ]
+      ],
+      [
+        "What you get",
+        [
+          "Every move graded, an accuracy score for both players, an evaluation graph, the opening name, move times when the game includes them, and the engine’s best lines. You can step through the game, play your own variations and turn the engine on anywhere.",
+          "A Weekly Report also shows how much you played, which openings you used and where your mistakes cluster."
+        ]
+      ],
+      [
+        "A review that teaches",
+        [
+          "Seeing a list of errors helps less than finding the answers yourself. That is why LineCheck follows the review with training: the game stops at your mistakes and you try to find the better move. Then the mistakes are saved as puzzles to revisit."
+        ]
+      ],
+      [
+        "Tips for reviewing",
+        [
+          "Review while the game is fresh. Focus on a few big swings rather than every move. Write down why you erred. Review the same kinds of mistakes together and you will see your habits quickly."
+        ]
+      ]
+    ],
+    "faq": [
+      [
+        "Is LineCheck really a free chess review?",
+        "Yes. Review, training, puzzles and the weekly report are free."
+      ],
+      [
+        "Does it work on Chess.com games?",
+        "Yes, and Lichess and PGN files too."
+      ],
+      [
+        "Do I need to sign up?",
+        "No. An account is optional and only used to sync your progress between devices."
+      ],
+      [
+        "Is my data safe?",
+        "Analysis runs in your browser. See the privacy policy for what is stored."
+      ]
+    ],
+    "related": [
+      "/chess-game-analysis",
+      "/chess-puzzles",
+      "/guides/how-to-review-a-chess-game"
+    ]
+  },
+  {
+    "path": "/chess-improvement",
+    "kind": "training",
+    "title": "How to Improve at Chess: A Practical Plan | LineCheck",
+    "h1": "How to improve at chess",
+    "description": "A practical chess improvement plan: review your games, train on your mistakes, practise tactics and endgames, and measure progress. Free tools included.",
+    "summary": "A simple, realistic plan for getting better at chess, built around your own games.",
+    "body": [
+      [
+        "Start with your own games",
+        [
+          "The fastest way to improve is to find out what you actually do wrong. Review your recent games and label each big mistake with its cause: a missed threat, a miscalculation, a rushed move, or an unfamiliar opening. The causes that repeat are what you need to train."
+        ]
+      ],
+      [
+        "Train the mistakes, do not just read them",
+        [
+          "Reading the engine’s verdict feels productive but teaches little. Trying to find the better move first, then checking, makes it stick. Engine Training on LineCheck stops your game at each mistake and asks you for a better move, and your mistakes become puzzles that come back later."
+        ]
+      ],
+      [
+        "A weekly routine",
+        [
+          "Short and regular beats long and rare. A reasonable week: two sessions of tactics, two game reviews with training, one short endgame study, and one or two longer games played slowly. Keep a simple count of blunders per game; it usually falls before your rating rises."
+        ]
+      ],
+      [
+        "What to study",
+        [
+          "Tactics first, because most games are decided by one. Then core endgames, then a small opening repertoire you understand rather than memorise, and strategy last. Use the Weekly Report to see which openings and phases cost you the most."
+        ]
+      ]
+    ],
+    "faq": [
+      [
+        "What is the fastest way to improve at chess?",
+        "Review your own games, find the mistakes that repeat and train on them, alongside regular tactics practice."
+      ],
+      [
+        "How many hours should I study?",
+        "Thirty focused minutes a day beats a weekly marathon. Consistency matters more than length."
+      ],
+      [
+        "Do I need a coach?",
+        "Not necessarily. Reviewing your games with an engine and training on your mistakes goes a long way, and a coach helps with plans and understanding."
+      ],
+      [
+        "Are the tools free?",
+        "Yes, review, training and puzzles on LineCheck are free."
+      ]
+    ],
+    "related": [
+      "/chess-training-for-club-players",
+      "/chess-puzzles",
+      "/guides/how-to-stop-blundering-in-chess"
+    ]
+  },
+  {
     path: '/chess-training-for-club-players',
     kind: 'training',
     title: 'Chess Training for 1600-2000 Rated Club Players',

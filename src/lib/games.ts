@@ -34,10 +34,9 @@ export function treeFromPgn(pgn: string): Game {
   if (!history.length) throw new Error('No moves found.');
   const game = newGame(history[0].before);
   const clocks = clocksFromPgn(pgn);
-  const timed = clocks.length === history.length;
   history.forEach((move, i) => {
     game.nodes[i].children.push(i + 1);
-    game.nodes.push({ id: i + 1, parent: i, children: [], fen: move.after, san: move.san, from: move.from, to: move.to, ...(timed ? { clock: clocks[i] } : {}) });
+    game.nodes.push({ id: i + 1, parent: i, children: [], fen: move.after, san: move.san, from: move.from, to: move.to, ...(clocks[i] !== undefined ? { clock: clocks[i] } : {}) });
   });
   return game;
 }

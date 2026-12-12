@@ -41,6 +41,7 @@ export function sayMoves(text: string): string {
       const parts = [piece ? names[piece] : '', from, take ? 'takes' : '', to, promo ? `promotes to ${names[promo[1]]}` : '', mark === '#' ? 'checkmate' : mark === '+' ? 'check' : ''];
       return parts.filter(Boolean).join(' ');
     })
+    .replace(/\b\d+\s*(\.{3}|…|\.)\s*(?=[A-Za-z])/g, '')
     .replace(/…/g, '')
     .replace(/\?\?/g, ' blunder ')
     .replace(/\s+/g, ' ')

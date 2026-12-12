@@ -7,6 +7,21 @@ export function clocksFromPgn(pgn: string): number[] {
   return out;
 }
 
+/** Starting time in seconds from the TimeControl tag, or null. */
+export function baseSeconds(pgn: string): number | null {
+  const m = pgn.match(/\[TimeControl\s+"(\d+)/);
+  return m ? Number(m[1]) : null;
+}
+
+/** Seconds left for one side after `ply` half-moves, and the seconds that side spent on its latest move. */
+export function clockAt(clocks: number[], ply: number, white: boolean, base: number | null) {
+  let idx = -1;
+  for (let i = Math.min(ply, clocks.length) - 1; i >= 0; i--) if ((i % 2 === 0) === white) { idx = i; break; }
+  if (idx < 0) return { left: base, spent: null as number | null };
+  const before = idx >= 2 ? clocks[idx - 2] : base;
+  return { left: clocks[idx], spent: before == null ? null : Math.max(0, before - clocks[idx]) };
+}
+
 /** 1:05:09, 9:58, or 0:07.4 when the clock is nearly out. */
 export function formatClock(seconds: number): string {
   const whole = Math.floor(seconds);

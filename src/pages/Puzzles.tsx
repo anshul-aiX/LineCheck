@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Chess } from 'chess.js';
 import { Link } from 'react-router-dom';
 import MoveBoard from '../components/MoveBoard';
 import GradeBadge from '../components/GradeBadge';
 import { useSeo } from '../lib/seo';
 import { useSettings } from '../lib/settings';
-import { cueFor, feedback } from '../lib/feedback';
+import { celebrate, cueFor, feedback } from '../lib/feedback';
+import { type Cheer } from '../components/Celebrate';
 import { dailyPuzzles, loadPuzzles, recordResult, saveDaily, sideToMove, solutionText, type Daily, type Puzzle } from '../lib/puzzles';
 import { recordToday } from '../lib/streak';
 import { sanOf } from '../lib/training';
@@ -25,7 +27,10 @@ export default function Puzzles() {
   const [state, setState] = useState<'open' | 'solved' | 'shown'>('open');
   const [shownFen, setShownFen] = useState<string | null>(null);
 
+  const [cheer, setCheer] = useState<Cheer | null>(null);
+  const [lastMove, setLastMove] = useState('');
   const finish = (done: Puzzle) => {
+    setCheer(null);
     const next = { ...daily, done: [...daily.done, done.id] };
     setDaily(next);
     saveDaily(next);
@@ -33,6 +38,13 @@ export default function Puzzles() {
     setState('open');
     setShownFen(null);
   };
+
+  // After a correct answer, enjoy it for a moment, then go to the next puzzle by itself.
+  useEffect(() => {
+    if (state !== 'solved' || !puzzle) return;
+    const timer = window.setTimeout(() => finish(puzzle), 1900);
+    return () => window.clearTimeout(timer);
+  }, [state, puzzle?.id]);
 
   if (!total) {
     return (
@@ -67,7 +79,14 @@ export default function Puzzles() {
     if (puzzle.solutions.includes(uci)) {
       feedback(cueFor(sanOf(puzzle.fen, uci)), settings);
       recordResult(puzzle.id, wrong === 0 && state === 'open');
-      setShownFen(null);
+      // Keep the piece on its new square instead of snapping back.
+      const after = new Chess(puzzle.fen);
+      after.move({ from, to, promotion: promotion || undefined });
+      setShownFen(after.fen());
+      setLastMove(uci);
+      const kind = wrong === 0 ? 'solved' : 'retry';
+      setCheer({ kind, id: Date.now() });
+      celebrate(kind, settings);
       setState('solved');
       return true;
     }
@@ -99,7 +118,7 @@ export default function Puzzles() {
           ) : state === 'solved' ? (
             <>
               <strong className="good-text">{wrong === 0 ? 'Correct!' : 'Solved'}</strong>
-              <p>{wrong === 0 ? 'First try, so this one comes back later.' : 'You needed more than one try, so it will come back soon.'} In the game you played {sanOf(puzzle.fen, puzzle.played)}.</p>
+              <p>{wrong === 0 ? 'First try, so this one comes back later.' : 'You needed more than one try, so it will come back soon.'} In the game you played {sanOf(puzzle.fen, puzzle.played)}. The next puzzle starts in a moment.</p>
             </>
           ) : (
             <>
@@ -113,6 +132,8 @@ export default function Puzzles() {
             fen={position}
             orientation={orientation}
             marks={hint ? { [bestFrom]: HINT } : {}}
+            last={state === 'solved' && lastMove ? [lastMove.slice(0, 2), lastMove.slice(2, 4)] : []}
+            cheer={cheer}
             onMove={state === 'open' ? check : undefined}
             arrows={state === 'shown' ? [{ startSquare: answer.slice(0, 2), endSquare: answer.slice(2, 4), color: 'rgba(63,122,50,.8)' }] : []}
           />
@@ -130,8 +151,10 @@ export default function Puzzles() {
             <button type="button" className="btn soft" disabled={wrong < 1} onClick={() => setWrong((n) => Math.max(n, 2))}>Show a hint</button>
             <button type="button" className="btn outline" onClick={showSolution}>Show the answer</button>
           </>
-        ) : (
+        ) : state === 'shown' ? (
           <button type="button" className="btn gold" onClick={() => finish(puzzle)}>{remaining.length > 1 ? 'Next puzzle' : 'Finish'}</button>
+        ) : (
+          <p className="hint">Next puzzle coming up…</p>
         )}
       </div>
     </div>

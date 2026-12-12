@@ -10,16 +10,16 @@ import Icon from '../components/Icon';
 import MoveBoard from '../components/MoveBoard';
 import MoveList from '../components/MoveList';
 import TourTip from '../components/TourTip';
-import PlayerRow from '../components/Players';
+import { type Cheer } from '../components/Celebrate';
 import Reviewing from '../components/Reviewing';
 import Tries from '../components/Tries';
 import { scoreText, useEngine, whiteShare } from '../lib/engine';
-import { cueFor, feedback } from '../lib/feedback';
+import { celebrate, cueFor, feedback } from '../lib/feedback';
 import { useSettings } from '../lib/settings';
 import { addPuzzles, puzzleAt } from '../lib/puzzles';
 import { recordToday } from '../lib/streak';
 import { chessAt, gameFromMoves, play, type Game } from '../lib/tree';
-import { clocksFromPgn, formatClock } from '../lib/clocks';
+import { baseSeconds, clockAt, clocksFromPgn, formatClock } from '../lib/clocks';
 import { speak, stopSpeaking } from '../lib/voice';
 import { answers, describeLine, isLost, questions, sanOf, toMove, TRIES, variation, whyBad, whyBest, type Side } from '../lib/training';
 import { useReview } from '../lib/useReview';
@@ -206,15 +206,35 @@ export default function Session() {
 
   // Spoken coaching: the question and its explanation while training, and every move in the review.
   const coachRef = useRef<HTMLDivElement>(null);
-  const spokenKey = `${record?.id}|${mode}|${ply}|${explore?.current ?? ''}|${asking}|${now.outcome ?? ''}`;
+  // A side line is announced once; its moves are not read out one by one.
+  const sideLine = mode === 'review' && !onMainLine;
+  const spokenKey = `${record?.id}|${mode}|${sideLine ? 'side' : ply}|${asking}|${now.outcome ?? ''}`;
   useEffect(() => {
     if (settings.voice === 'off' || !review) return stopSpeaking();
     const speakable = mode === 'review' || (asking && (!!now.outcome || now.wrong === 0));
     if (!speakable || !coachRef.current) return;
-    const text = [...coachRef.current.querySelectorAll('strong, p:not(.coach-note)')].map((e) => e.textContent ?? '').join('. ');
+    const text = [...coachRef.current.querySelectorAll('strong, p:not(.coach-note)')].map((e) => (e as HTMLElement).dataset.say ?? e.textContent ?? '').join('. ');
     speak(text, settings.voice);
   }, [spokenKey, settings.voice, !!review]);
   useEffect(() => stopSpeaking, []);
+
+  // Celebrations: a solved question in training, a brilliant or great move in the review.
+  const [cheer, setCheer] = useState<Cheer | null>(null);
+  const cheerId = useRef(0);
+  const cheerNow = (kind: Cheer['kind']) => {
+    cheerId.current += 1;
+    setCheer({ kind, id: cheerId.current });
+    celebrate(kind, settings);
+  };
+  useEffect(() => {
+    if (mode === 'train' && now.outcome === 'solved') cheerNow(now.wrong === 0 ? 'solved' : 'retry');
+  }, [now.outcome, ply]);
+  useEffect(() => {
+    if (mode !== 'review' || !review || ply === 0 || !onMainLine || showBest) return setCheer(null);
+    const grade = review.moves[ply - 1]?.grade;
+    if (grade === 'Brilliant' || grade === 'Great') cheerNow(grade === 'Brilliant' ? 'brilliant' : 'great');
+    else setCheer(null);
+  }, [mode, ply, !!review]);
 
   if (!hasGame) {
     return (
@@ -230,6 +250,16 @@ export default function Session() {
   const white = record?.white ?? 'Player 1';
   const black = record?.black ?? 'Player 2';
   const nameOf = (color: string) => (color === 'w' ? 'White' : 'Black');
+  const clockRow = (colour: 'w' | 'b') => {
+    const shown = mode === 'review' ? mainPly : ply;
+    const { left } = clockAt(clocks, shown, colour === 'w', baseSeconds(record?.pgn ?? ''));
+    return (
+      <div className="player clockrow">
+        <strong>{colour === 'w' ? white : black}</strong>
+        <span className={`clock${left == null ? ' off' : left < 30 ? ' low' : ''}`} title="Time left on the clock">{left == null ? '–:––' : formatClock(left)}</span>
+      </div>
+    );
+  };
   const label = (i: number) => {
     const [, turn, , , , number] = review!.positions[i].fen.split(' ');
     return `${number}${turn === 'w' ? '.' : '…'} ${review!.moves[i].san}`;
@@ -322,8 +352,12 @@ export default function Session() {
         <>
           <div className="coach-title">
             <GradeBadge grade={move.grade} />
-            <strong>{label(ply - 1)} is {ARTICLE[move.grade] ?? (move.grade === 'Book' ? 'a book move' : move.grade.toLowerCase())}</strong>
+            <strong data-say={`${nameOf(review.positions[ply - 1].fen.split(' ')[1])} played ${move.san}, ${ARTICLE[move.grade] ?? (move.grade === 'Book' ? 'a book move' : 'a ' + move.grade.toLowerCase() + ' move')}`}>{label(ply - 1)} is {ARTICLE[move.grade] ?? (move.grade === 'Book' ? 'a book move' : move.grade.toLowerCase())}</strong>
           </div>
+          {clocks[ply - 1] !== undefined && (() => {
+            const { spent } = clockAt(clocks, ply, (ply - 1) % 2 === 0, baseSeconds(record?.pgn ?? ''));
+            return <p className="coach-note clock-note">Clock after this move: {formatClock(clocks[ply - 1])}{spent !== null ? ` (took ${spent < 60 ? `${Math.round(spent)}s` : formatClock(spent)})` : ''}</p>;
+          })()}
           {bad && <p>{whyBad(review, ply - 1)}</p>}
           {isBest && (
             <p>
@@ -444,7 +478,7 @@ export default function Session() {
     return (
       <button type="button" className={`move${list.includes(i) ? ` quiz ${results[i] === undefined ? '' : results[i] ? 'solved' : 'missed'}` : ''}`} title={list.includes(i) ? 'Training question' : undefined} aria-current={ply === i + 1} disabled={asking} onClick={() => goTo(i + 1)}>
         {review.moves[i].san}
-        {clocks.length === total && <span className="clk" title="Time left on the clock">{formatClock(clocks[i])}</span>}
+        {clocks[i] !== undefined && <span className="clk" title="Time left on the clock after this move">{formatClock(clocks[i])}</span>}
         {mode === 'review' && <GradeBadge grade={review.moves[i].grade} small />}
       </button>
     );
@@ -469,7 +503,8 @@ export default function Session() {
       )}
       <div className="board-col">
         <div className="coach" role="region" aria-label="Coach" ref={coachRef}>{coach()}</div>
-        <PlayerRow name={orientation === 'white' ? black : white} />
+        <div className="board-stack">
+        {clockRow(orientation === 'white' ? 'b' : 'w')}
         <div className="with-eval">
           {mode === 'review' && bar ? <EvalBar share={bar.share} label={bar.label} flipped={orientation === 'black'} /> : <div className="evalbar-gap" aria-hidden="true" />}
           <div className="review-board">
@@ -481,11 +516,13 @@ export default function Session() {
               marks={hinting ? { [best!.move.slice(0, 2)]: HINT } : {}}
               onMove={asking && !now.outcome ? guess : mode === 'review' && review && !showBest ? explorePlay : undefined}
               badge={badge}
+              cheer={cheer}
             />
             {loading && <Reviewing progress={progress} total={total} />}
           </div>
         </div>
-        <PlayerRow name={orientation === 'white' ? white : black} />
+        {clockRow(orientation === 'white' ? 'w' : 'b')}
+        </div>
       </div>
 
       <div className="panel">

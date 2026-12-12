@@ -55,6 +55,11 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/contact" element={<Contact />} />
             <Route path="/guides" element={<GuidesIndex />} />
             <Route path="/guides/:slug" element={<GuidePage />} />
+            <Route path="/chess-puzzles" element={<TrainingPage path="/chess-puzzles" />} />
+            <Route path="/chess-engine-training" element={<TrainingPage path="/chess-engine-training" />} />
+            <Route path="/chess-game-analysis" element={<TrainingPage path="/chess-game-analysis" />} />
+            <Route path="/free-chess-game-review" element={<TrainingPage path="/free-chess-game-review" />} />
+            <Route path="/chess-improvement" element={<TrainingPage path="/chess-improvement" />} />
             <Route path="/chess-training-for-club-players" element={<TrainingPage path="/chess-training-for-club-players" />} />
             <Route path="/chess-training-for-advanced-players" element={<TrainingPage path="/chess-training-for-advanced-players" />} />
           </Route>

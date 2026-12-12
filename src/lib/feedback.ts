@@ -46,6 +46,28 @@ function buzz() {
   tone(122, 0.02, 0.16, 'square', 0.08);
 }
 
+/** A little tune for solving a puzzle, a brilliant move or a great move. Each one sounds different. */
+export function celebrate(kind: 'solved' | 'retry' | 'brilliant' | 'great', { sounds, haptics }: { sounds: boolean; haptics: boolean }) {
+  if (haptics) navigator.vibrate?.(kind === 'solved' ? [15, 40, 15, 40, 40] : [20, 40, 20]);
+  if (!sounds) return;
+  try {
+    if (kind === 'solved') {
+      [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.22, 'triangle', 0.22));
+      tone(1568, 0.34, 0.4, 'sine', 0.14);
+      for (let i = 0; i < 6; i++) tone(2400 + i * 330, 0.12 + i * 0.05, 0.05, 'square', 0.04);
+    } else if (kind === 'retry') {
+      tone(440, 0, 0.14, 'triangle', 0.22); tone(587, 0.1, 0.14, 'triangle', 0.22); tone(740, 0.2, 0.28, 'triangle', 0.22);
+    } else if (kind === 'brilliant') {
+      [1319, 1568, 1976, 2637].forEach((f, i) => tone(f, i * 0.07, 0.35, 'sine', 0.15));
+      tone(330, 0, 0.5, 'sine', 0.2, 660);
+    } else {
+      tone(392, 0, 0.2, 'sine', 0.24); tone(587, 0.14, 0.36, 'sine', 0.22);
+    }
+  } catch {
+    // No audio available.
+  }
+}
+
 export function feedback(cue: Cue, { sounds, haptics, soundStyle = 'natural' }: { sounds: boolean; haptics: boolean; soundStyle?: 'natural' | 'classic' }) {
   // Vibration works on Android browsers; iPhones and desktops ignore it.
   if (haptics) navigator.vibrate?.(BUZZ[cue]);

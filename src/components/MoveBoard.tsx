@@ -8,6 +8,7 @@ import { feedback } from '../lib/feedback';
 import { useSettings } from '../lib/settings';
 import GradeBadge from './GradeBadge';
 import type { Grade } from '../lib/review';
+import Celebrate, { type Cheer } from './Celebrate';
 
 const LAST: CSSProperties = { backgroundColor: '#e5b93c' };
 const SELECTED: CSSProperties = { backgroundColor: '#d9a21f' };
@@ -27,10 +28,12 @@ interface Props {
   onMove?: (from: string, to: string, promotion?: string) => boolean;
   /** A move grade shown on a square, popping in. */
   badge?: { square: string; grade: Grade };
+  /** A short celebration over the board. */
+  cheer?: Cheer | null;
 }
 
 /** A board that only allows legal moves: dots, check highlight and promotion. */
-export default function MoveBoard({ fen, last = [], orientation, marks = {}, arrows = [], onMove, badge }: Props) {
+export default function MoveBoard({ fen, last = [], orientation, marks = {}, arrows = [], onMove, badge, cheer }: Props) {
   const { settings } = useSettings();
   const chess = useMemo(() => new Chess(fen), [fen]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -102,6 +105,7 @@ export default function MoveBoard({ fen, last = [], orientation, marks = {}, arr
             !!targetSquare && targetSquare !== sourceSquare && tryMove(sourceSquare, targetSquare),
         }}
       />
+      {cheer && <Celebrate cheer={cheer} />}
       {promotion && (
         <div className="promotion" role="dialog" aria-label="Choose a piece to promote to" onClick={() => setPromotion(null)}>
           <div className="card">

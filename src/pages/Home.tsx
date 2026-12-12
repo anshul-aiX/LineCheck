@@ -168,6 +168,14 @@ export default function Home() {
             <Link to="/guides">Guides</Link>
           </div>
           <div>
+            <strong>Learn</strong>
+            <Link to="/free-chess-game-review">Free chess game review</Link>
+            <Link to="/chess-game-analysis">Chess game analysis</Link>
+            <Link to="/chess-engine-training">Chess engine training</Link>
+            <Link to="/chess-puzzles">Chess puzzles</Link>
+            <Link to="/chess-improvement">How to improve at chess</Link>
+          </div>
+          <div>
             <strong>About</strong>
             <Link to="/contact">Contact</Link>
             <Link to="/privacy">Privacy Policy</Link>
